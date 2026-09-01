@@ -1,6 +1,35 @@
-# NitVaak
+<p align="center">
+  <img src="logo.png" width="140" alt="NitVaak logo">
+</p>
 
-NitVaak (ਨਿਤ ਵਾਕ) is a local-first iOS app for reading verified Gurbani and keeping selected text visible through Home Screen and Lock Screen widgets.
+<h1 align="center">NitVaak</h1>
+<p align="center"><em>ਨਿਤ ਵਾਕ — a quiet word for today</em></p>
+
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-iOS%2017%2B-black?logo=apple&logoColor=white">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
+  <img alt="Release" src="https://img.shields.io/github/v/release/WhyHarvi/NitVaak?display_name=tag&sort=semver">
+  <img alt="License" src="https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey">
+</p>
+
+NitVaak is a local-first iOS app for reading verified Gurbani and keeping selected text visible throughout the day through Home Screen and Lock Screen widgets. It rotates Shabad OS scripture on a schedule you choose, and separately verifies and displays the real daily Hukamnama from Sri Harmandir Sahib.
+
+## Screenshots
+
+<p align="center">
+  <img src="Screenshots/home-light.png" width="260" alt="Home screen, light mode">
+  <img src="Screenshots/home-dark.png" width="260" alt="Home screen, dark mode">
+</p>
+
+## Features
+
+- **Daily Hukamnama** — the verified Hukamnama Sahib from Sri Harmandir Sahib, fingerprint-matched against the pinned Shabad OS corpus, with SGPC's Punjabi explanation and English translation.
+- **Rotating Gurbani** — a deterministic rotation of Shabad OS verses on an hourly, three-hour, or daily schedule, plus a short-verse feed for quick reading.
+- **Home Screen & Lock Screen widgets** — small and medium Home Screen widgets, and inline/rectangular Lock Screen widgets, all reading from a local App Group cache with no network dependency.
+- **Hukamnama history** — browse previously verified daily Hukamnamas by month.
+- **Favorites** — save verses for quick return, shared with the widgets.
+- **Customization** — widget color themes, frame styles, and Gurbani typefaces, with a Premium tier for the full set.
+- **Offline-first** — the full Shabad OS corpus ships as a read-only, integrity-checked SQLite database; no account required.
 
 ## Stack
 
@@ -98,14 +127,14 @@ General NitVaak rotation and the real daily Sri Harmandir Sahib Hukamnama are se
 
 ```text
 Shabad OS corpus → GurbaniRepository → deterministic NitVaak rotation
-SGPC Daily Mukhwak → Cloudflare Worker + D1 → verified stable IDs
-                                              ↓
+SGPC Daily Mukhwak → Cloudflare Worker + D1 → verified IDs + explanations
+                                                    ↓
 local Shabad OS corpus ← iOS validation/cache ← app + dedicated widget
 ```
 
-The Worker in [Backend/HukamnamaWorker](Backend/HukamnamaWorker) polls SGPC's official WordPress API during the Amritsar morning. It extracts the first Gurbani paragraph and Ang, then requires one unique fingerprint match against an index generated from the same pinned Shabad OS 4.8.7 database bundled by the app. Its public JSON contains stable Shabad and line IDs—not the Gurbani body. Failed, missing, or ambiguous matches are recorded but never published.
+The Worker in [Backend/HukamnamaWorker](Backend/HukamnamaWorker) polls SGPC's official WordPress API during the Amritsar morning. It extracts the first Gurbani paragraph and Ang, then requires one unique fingerprint match against an index generated from the same pinned Shabad OS 4.8.7 database bundled by the app. Its public JSON contains stable Shabad and line IDs plus SGPC's Punjabi explanation and English translation—not a copied Gurbani body. Failed, missing, or ambiguous matches are recorded but never published.
 
-The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. Only a verified same-day record is cached. The dedicated Hukamnama widget reads a separate App Group cache, makes no network request, and never displays yesterday's Hukamnama as today's.
+The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. The saved display-language setting selects Gurmukhi only, Gurmukhi with the Punjabi explanation, or Gurmukhi with the English translation. Only a verified same-day record is cached. The dedicated Hukamnama widget reads a separate App Group cache, makes no network request, follows the same language setting, and never displays yesterday's Hukamnama as today's.
 
 The project currently points `NITVAAK_HUKAMNAMA_BASE_URL` at the deployed NitVaak Worker. To use another Cloudflare account or a custom domain, replace that HTTPS origin in `project.yml` and regenerate the Xcode project. An empty value remains a safe offline-development state: the rotating NitVaak card works, while the daily section reports that the service is not configured.
 
@@ -121,3 +150,7 @@ The `NitVaakTests` target covers deterministic rotation boundaries, the real 4.8
 - `Shared/` — App Group storage, widget cache models, constants, and deterministic scheduling
 - `NitVaakTests/` — structural SQLite fixture and data-layer tests
 - `project.yml` — all project and target configuration
+
+## License
+
+Copyright © Harvi Sidhu. All rights reserved. This source is shared for portfolio and reference purposes; see [Gurbani Data](#gurbani-data) for the separate licensing terms that apply to the Shabad OS corpus itself.
