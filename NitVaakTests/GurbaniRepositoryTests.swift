@@ -8,6 +8,8 @@ final class GurbaniRepositoryTests: XCTestCase {
         XCTAssertEqual(line.sourceText, "Koj")
         XCTAssertEqual(line.gurmukhi, "ਖੋਜ")
         XCTAssertEqual(line.shabadID, "abc")
+        XCTAssertEqual(line.punjabiTranslation, "ਪੰਜਾਬੀ ਟੈਸਟ ਅਰਥ")
+        XCTAssertEqual(line.englishTranslation, "English fixture meaning")
     }
 
     func testAngLookupAndLineOrdering() throws {
@@ -22,6 +24,9 @@ final class GurbaniRepositoryTests: XCTestCase {
         let shabad = try XCTUnwrap(repository.shabad(id: "abc"))
         XCTAssertEqual(shabad.lines.map(\.id), ["a001", "a002"])
         XCTAssertEqual(shabad.ang, 1)
+        let verse = GurbaniVerse(shabad: shabad)
+        XCTAssertEqual(verse.punjabiMeaning, "ਪੰਜਾਬੀ ਟੈਸਟ ਅਰਥ")
+        XCTAssertEqual(verse.englishMeaning, "English fixture meaning")
     }
 
     private func makeRepository() throws -> GurbaniRepository {
@@ -29,4 +34,3 @@ final class GurbaniRepositoryTests: XCTestCase {
         return GurbaniRepository(database: try GurbaniDatabase(url: url), sourceName: "NitVaak Test Fixture")
     }
 }
-

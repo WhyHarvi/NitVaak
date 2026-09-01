@@ -12,39 +12,6 @@ struct NitVaakWidget: Widget {
         }
         .configurationDisplayName("NitVaak")
         .description("Keep Gurbani visible throughout your day.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryRectangular])
     }
 }
-
-struct NitVaakConfigurationIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "NitVaak Settings"
-    static var description = IntentDescription("Choose how often this widget rotates.")
-
-    @Parameter(title: "Rotation", default: .useAppSetting)
-    var frequency: WidgetFrequency
-}
-
-enum WidgetFrequency: String, AppEnum {
-    case useAppSetting
-    case hourly
-    case everyThreeHours
-    case daily
-
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Rotation")
-    static var caseDisplayRepresentations: [WidgetFrequency: DisplayRepresentation] = [
-        .useAppSetting: "Use App Setting",
-        .hourly: "Hourly",
-        .everyThreeHours: "Every 3 Hours",
-        .daily: "Daily"
-    ]
-
-    func resolved(using storage: SharedStorage) -> RotationFrequency {
-        switch self {
-        case .useAppSetting: storage.rotationFrequency
-        case .hourly: .hourly
-        case .everyThreeHours: .everyThreeHours
-        case .daily: .daily
-        }
-    }
-}
-

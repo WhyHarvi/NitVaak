@@ -117,10 +117,15 @@ final class GurbaniRepository: GurbaniRepositoryProtocol, @unchecked Sendable {
     private func lineRows(whereClause: String, bindings: [GurbaniDatabaseBinding]) throws -> [GurbaniLine] {
         try database.query(
             """
-            SELECT lines.id, lines.gurmukhi, lines.source_page, lines.shabad_id, lines.order_id
+            SELECT lines.id, lines.gurmukhi, lines.source_page, lines.shabad_id, lines.order_id,
+                   punjabi.translation, english.translation
             FROM lines
             JOIN shabads ON shabads.id = lines.shabad_id
             JOIN sources ON sources.id = shabads.source_id
+            LEFT JOIN translations AS punjabi
+              ON punjabi.line_id = lines.id AND punjabi.translation_source_id = 6
+            LEFT JOIN translations AS english
+              ON english.line_id = lines.id AND english.translation_source_id = 1
             WHERE \(whereClause)
             ORDER BY lines.order_id
             """,
@@ -138,9 +143,10 @@ final class GurbaniRepository: GurbaniRepositoryProtocol, @unchecked Sendable {
                 sourceText: sourceText,
                 ang: row.integer(at: 2),
                 shabadID: shabadID,
-                order: order
+                order: order,
+                punjabiTranslation: row.string(at: 5),
+                englishTranslation: row.string(at: 6)
             )
         }
     }
 }
-

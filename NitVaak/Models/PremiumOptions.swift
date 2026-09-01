@@ -145,3 +145,27 @@ enum GurbaniFontOption: String, Codable, CaseIterable, Identifiable {
         }
     }
 }
+
+/// Widget layout/decoration style — a border and ornamental treatment drawn
+/// around a widget's content, independent of `WidgetColorTheme` (palette) and
+/// `GurbaniFontOption` (typeface). `.plain` is free and matches NitVaak's
+/// original borderless widgets; the others are premium. Only the widget
+/// extension draws the actual decoration (see `WidgetFrame` in the
+/// NitVaakWidget target) — this type just carries the choice.
+enum WidgetFrameStyle: String, Codable, CaseIterable, Identifiable {
+    case plain
+    case framed
+    case illuminated
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .plain: "Plain"
+        case .framed: "Framed"
+        case .illuminated: "Illuminated"
+        }
+    }
+
+    var isPremium: Bool { self != .plain }
+}

@@ -8,6 +8,7 @@ final class PreferencesService: ObservableObject {
     @Published var contentMode: ContentMode { didSet { saveAndReload() } }
     @Published var colorTheme: WidgetColorTheme { didSet { saveAndReload() } }
     @Published var fontOption: GurbaniFontOption { didSet { saveAndReload() } }
+    @Published var frameStyle: WidgetFrameStyle { didSet { saveAndReload() } }
 
     private let storage: SharedStorage
 
@@ -18,6 +19,7 @@ final class PreferencesService: ObservableObject {
         contentMode = storage.contentMode
         colorTheme = storage.colorTheme
         fontOption = storage.fontOption
+        frameStyle = storage.frameStyle
     }
 
     var preferences: WidgetPreferences {
@@ -26,7 +28,8 @@ final class PreferencesService: ObservableObject {
             displayLanguage: displayLanguage,
             contentMode: contentMode,
             colorTheme: colorTheme,
-            fontOption: fontOption
+            fontOption: fontOption,
+            frameStyle: frameStyle
         )
     }
 
@@ -36,7 +39,9 @@ final class PreferencesService: ObservableObject {
         storage.contentMode = contentMode
         storage.colorTheme = colorTheme
         storage.fontOption = fontOption
+        storage.frameStyle = frameStyle
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.translatedVerseWidgetKind)
     }
 }

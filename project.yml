@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: "R5W46SCXNZ"
     CODE_SIGN_STYLE: Automatic
     CURRENT_PROJECT_VERSION: 1
     MARKETING_VERSION: 1.0
@@ -56,6 +56,10 @@ targets:
         UIAppFonts:
           - BalooPaaji2-Variable.ttf
           - MuktaMahee-Medium.ttf
+        CFBundleURLTypes:
+          - CFBundleURLName: com.harvi.NitVaak
+            CFBundleURLSchemes:
+              - nitvaak
         NitVaakHukamnamaBaseURL: $(NITVAAK_HUKAMNAMA_BASE_URL)
     entitlements:
       path: NitVaak/NitVaak.entitlements
@@ -75,6 +79,8 @@ targets:
       - path: NitVaak/Models/WidgetPreferences.swift
       - path: NitVaak/Models/PremiumOptions.swift
       - path: NitVaak/Resources/Fonts
+        buildPhase: resources
+      - path: NitVaak/Resources/short_gurbani.json
         buildPhase: resources
     settings:
       base:

@@ -77,6 +77,14 @@ export async function matchMukhwak(
   };
 }
 
+export async function listAvailableDates(db: D1Database, start: string, end: string): Promise<string[]> {
+  const query = await db.prepare(
+    `SELECT date FROM hukamnamas WHERE date BETWEEN ?1 AND ?2 ORDER BY date`
+  ).bind(start, end).all<{ date: string }>();
+  if (!query.success) throw new Error("D1 rejected the available-dates query.");
+  return query.results.map(row => row.date);
+}
+
 export async function findHukamnama(db: D1Database, date: string): Promise<VerifiedHukamnamaRow | null> {
   return db.prepare(
     `SELECT date, ang, shabad_id, start_line_id, end_line_id, source, source_url,
@@ -84,6 +92,21 @@ export async function findHukamnama(db: D1Database, date: string): Promise<Verif
             match_method, verified_at, punjabi_explanation, english_translation
        FROM hukamnamas WHERE date = ?1`
   ).bind(date).first<VerifiedHukamnamaRow>();
+}
+
+/**
+ * The most recently verified Hukamnama, regardless of date. Lets a client
+ * that has nothing verified for "today" yet (e.g. a fresh install opened
+ * before the day's Amrit Vela ingestion runs) show the last published one
+ * instead of an empty state.
+ */
+export async function findLatestHukamnama(db: D1Database): Promise<VerifiedHukamnamaRow | null> {
+  return db.prepare(
+    `SELECT date, ang, shabad_id, start_line_id, end_line_id, source, source_url,
+            source_post_id, source_published_at, source_digest, dataset_version,
+            match_method, verified_at, punjabi_explanation, english_translation
+       FROM hukamnamas ORDER BY date DESC LIMIT 1`
+  ).first<VerifiedHukamnamaRow>();
 }
 
 export async function saveHukamnama(db: D1Database, row: VerifiedHukamnamaRow): Promise<void> {

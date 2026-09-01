@@ -46,5 +46,6 @@ struct WidgetPreferences: Equatable {
     var contentMode: ContentMode
     var colorTheme: WidgetColorTheme
     var fontOption: GurbaniFontOption
+    var frameStyle: WidgetFrameStyle
 }
 

@@ -5,12 +5,41 @@ struct WidgetGurbaniPayload: Codable, Hashable {
     let gurmukhi: String
     let ang: Int?
     let sourceLabel: String?
+    let punjabiMeaning: String?
+    let englishMeaning: String?
+    let largeGurmukhi: String?
+    let largePunjabiMeaning: String?
+    let largeEnglishMeaning: String?
+
+    init(
+        id: String,
+        gurmukhi: String,
+        ang: Int?,
+        sourceLabel: String?,
+        punjabiMeaning: String? = nil,
+        englishMeaning: String? = nil,
+        largeGurmukhi: String? = nil,
+        largePunjabiMeaning: String? = nil,
+        largeEnglishMeaning: String? = nil
+    ) {
+        self.id = id
+        self.gurmukhi = gurmukhi
+        self.ang = ang
+        self.sourceLabel = sourceLabel
+        self.punjabiMeaning = punjabiMeaning
+        self.englishMeaning = englishMeaning
+        self.largeGurmukhi = largeGurmukhi
+        self.largePunjabiMeaning = largePunjabiMeaning
+        self.largeEnglishMeaning = largeEnglishMeaning
+    }
 
     static let unavailable = WidgetGurbaniPayload(
         id: "unavailable",
         gurmukhi: "Open NitVaak to prepare Gurbani",
         ang: nil,
-        sourceLabel: nil
+        sourceLabel: nil,
+        punjabiMeaning: nil,
+        englishMeaning: nil
     )
 }
 
@@ -36,6 +65,13 @@ struct WidgetTimelinePayload: Codable, Hashable {
         }
         return [current] + matching.filter { $0.date > date }
     }
+}
+
+struct TranslatedVerseWidgetPayload: Codable, Hashable {
+    let generatedAt: Date
+    let content: WidgetGurbaniPayload
+    let punjabiMeaning: String?
+    let englishMeaning: String?
 }
 
 struct HukamnamaWidgetPayload: Codable, Hashable {

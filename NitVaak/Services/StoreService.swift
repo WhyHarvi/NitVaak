@@ -95,5 +95,7 @@ final class StoreService: ObservableObject {
         isPremium = active
         storage.isPremium = active
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.translatedVerseWidgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
     }
 }

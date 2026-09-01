@@ -1,88 +1,150 @@
 import SwiftUI
 
+enum GurbaniCardPresentation {
+    case featured
+    case compact
+}
+
 struct GurbaniCard: View {
     let verse: GurbaniVerse
     let displayLanguage: DisplayLanguage
     let fontOption: GurbaniFontOption
-    let isFavorite: Bool
-    let onFavorite: () -> Void
+    let presentation: GurbaniCardPresentation
+    var eyebrowIcon: String = "sun.max.fill"
+    var eyebrowText: String = "TODAY’S HUKAMNAMA"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            HStack(alignment: .top, spacing: 16) {
-                Capsule()
-                    .fill(NitVaakTheme.gold.opacity(0.55))
-                    .frame(width: 3)
-                    .padding(.vertical, 2)
+        switch presentation {
+        case .featured:
+            featuredCard
+        case .compact:
+            compactCard
+        }
+    }
 
-                Text(verse.gurmukhi)
-                    .font(fontOption.font(.title, weight: .medium))
-                    .lineSpacing(9)
-                    .lineLimit(6)
-                    .truncationMode(.tail)
-                    .accessibilityLabel("Gurmukhi text: \(verse.gurmukhi)")
+    private var featuredCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: eyebrowIcon)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.gold)
+                    .accessibilityHidden(true)
+                Text(eyebrowText)
+                    .font(.caption2.weight(.bold))
+                    .tracking(1.25)
+                    .foregroundStyle(NitVaakTheme.moss)
+                Spacer(minLength: 52)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
-                Spacer(minLength: 0)
+            Text(verse.gurmukhi)
+                .font(fontOption.font(.title2, weight: .medium))
+                .foregroundStyle(NitVaakTheme.ink)
+                .lineSpacing(8)
+                .lineLimit(3)
+                .truncationMode(.tail)
+                .padding(.top, 24)
 
-                favoriteButton
+            if let translationPrompt {
+                Label(translationPrompt, systemImage: "text.bubble")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.moss)
+                    .padding(.top, 20)
             }
 
-            if let meaning = displayedMeaning {
-                Text(meaning)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(6)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Divider()
+                .overlay(NitVaakTheme.hairline)
+                .padding(.top, 24)
 
-            HStack(alignment: .center) {
-                if let metadataLine {
-                    metadataLine
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                if let ang = verse.ang {
+                    Text("ANG \(ang)")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1)
+                        .foregroundStyle(NitVaakTheme.secondaryInk)
+                }
+
+                Spacer(minLength: 8)
+
+                Text("Read complete")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.moss)
+                Image(systemName: "arrow.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.moss)
+                    .accessibilityHidden(true)
+            }
+            .padding(.top, 16)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .padding(24)
+        .background(featuredBackground)
+    }
+
+    private var compactCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verse.gurmukhi)
+                .font(fontOption.font(.title3, weight: .medium))
+                .foregroundStyle(NitVaakTheme.ink)
+                .lineSpacing(6)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .padding(.trailing, 44)
+
+            HStack(spacing: 10) {
+                if let ang = verse.ang {
+                    Text("Ang \(ang)")
+                }
+                if verse.ang != nil, verse.raagOrSection != nil {
+                    Circle()
+                        .fill(NitVaakTheme.gold)
+                        .frame(width: 3, height: 3)
+                        .accessibilityHidden(true)
+                }
+                if let section = verse.raagOrSection {
+                    Text(section)
+                        .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
+            .font(.caption)
+            .foregroundStyle(NitVaakTheme.secondaryInk)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
-        .padding(26)
-        .background(NitVaakTheme.cardSurface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 24, y: 10)
     }
 
-    private var favoriteButton: some View {
-        Button(action: onFavorite) {
-            Image(systemName: isFavorite ? "heart.fill" : "heart")
-                .font(.system(size: 17))
-                .frame(width: 36, height: 36)
-                .background(
-                    Circle().fill(isFavorite ? NitVaakTheme.clay.opacity(0.14) : Color.clear)
-                )
+    private var featuredBackground: some View {
+        ZStack(alignment: .topTrailing) {
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(NitVaakTheme.featuredSurface)
+
+            Circle()
+                .fill(NitVaakTheme.gold.opacity(0.08))
+                .frame(width: 190, height: 190)
+                .offset(x: 72, y: -92)
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(isFavorite ? NitVaakTheme.clay : .secondary)
-        .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .stroke(NitVaakTheme.gold.opacity(0.24), lineWidth: 0.75)
+        }
+        .shadow(color: NitVaakTheme.shadow, radius: 28, y: 14)
     }
 
     private var displayedMeaning: String? {
         verse.meaning(for: displayLanguage)
     }
 
-    private var metadataLine: Text? {
-        var segments: [Text] = []
-        if let ang = verse.ang {
-            segments.append(Text("Ang \(ang)").fontWeight(.medium))
+    private var translationPrompt: String? {
+        guard displayedMeaning != nil else { return nil }
+        switch displayLanguage {
+        case .gurmukhiOnly: return nil
+        case .gurmukhiPunjabi: return "ਪੰਜਾਬੀ ਅਰਥ ਵੇਖੋ"
+        case .gurmukhiEnglish: return "See translation"
         }
-        if let raag = verse.raagOrSection {
-            segments.append(Text(raag))
-        }
-        if let source = verse.source {
-            segments.append(Text(source))
-        }
-        guard let first = segments.first else { return nil }
-        let dot = Text("   ·   ").foregroundStyle(.tertiary)
-        return segments.dropFirst().reduce(first) { $0 + dot + $1 }
     }
 }

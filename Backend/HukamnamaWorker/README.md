@@ -1,8 +1,8 @@
 # NitVaak Hukamnama Worker
 
-This Worker polls SGPC's official Daily Mukhwak WordPress API during the Amritsar morning, matches the first official Gurbani paragraph against a compact index derived from the pinned Shabad OS 4.8.7 database, and publishes only uniquely verified stable identifiers.
+This Worker polls SGPC's official Daily Mukhwak WordPress API during the Amritsar morning, matches the first official Gurbani paragraph against a compact index derived from the pinned Shabad OS 4.8.7 database, and publishes uniquely verified stable identifiers together with SGPC's Punjabi explanation and English translation.
 
-It never publishes SGPC body text and never guesses when parsing or matching fails.
+It never publishes a copied Gurbani body and never guesses when parsing or matching fails. The app resolves the canonical Gurbani locally from the pinned Shabad OS corpus; SGPC remains the source of its accompanying explanations.
 
 ## Local setup
 

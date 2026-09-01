@@ -2,6 +2,9 @@ import Foundation
 
 protocol RemoteHukamnamaRepositoryProtocol: Sendable {
     func today() async throws -> HukamnamaRecord
+    func latest() async throws -> HukamnamaRecord
+    func hukamnama(for date: Date) async throws -> HukamnamaRecord
+    func availableDates(inMonth monthKey: String) async throws -> Set<String>
 }
 
 enum RemoteHukamnamaError: LocalizedError, Equatable {
@@ -20,7 +23,7 @@ enum RemoteHukamnamaError: LocalizedError, Equatable {
         case .endpointNotConfigured: "The NitVaak Hukamnama service has not been configured."
         case .insecureEndpoint: "The Hukamnama service must use HTTPS."
         case .invalidResponse: "The Hukamnama service returned an invalid response."
-        case .unavailable: "Today’s verified Hukamnama is not available yet."
+        case .unavailable: "No verified Hukamnama is available for this day yet."
         case .payloadTooLarge: "The Hukamnama metadata response was unexpectedly large."
         case .recordNotVerified: "The Hukamnama service did not mark this record as verified."
         case .invalidDate: "The Hukamnama service returned an invalid date."
@@ -40,9 +43,43 @@ final class RemoteHukamnamaRepository: RemoteHukamnamaRepositoryProtocol, @unche
     }
 
     func today() async throws -> HukamnamaRecord {
+        try await fetchRecord(path: "v1/hukamnama/today")
+    }
+
+    /// The most recently verified Hukamnama regardless of date — used as a
+    /// fallback when nothing is verified for today yet.
+    func latest() async throws -> HukamnamaRecord {
+        try await fetchRecord(path: "v1/hukamnama/latest")
+    }
+
+    func hukamnama(for date: Date) async throws -> HukamnamaRecord {
+        try await fetchRecord(path: "v1/hukamnama/\(HukamnamaDay.key(for: date))")
+    }
+
+    func availableDates(inMonth monthKey: String) async throws -> Set<String> {
         guard let baseURL else { throw RemoteHukamnamaError.endpointNotConfigured }
         guard baseURL.scheme?.lowercased() == "https" else { throw RemoteHukamnamaError.insecureEndpoint }
-        let url = baseURL.appending(path: "v1/hukamnama/today")
+        var components = URLComponents(url: baseURL.appending(path: "v1/hukamnama/available"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "month", value: monthKey)]
+        guard let url = components?.url else { throw RemoteHukamnamaError.invalidResponse }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadRevalidatingCacheData
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            throw RemoteHukamnamaError.invalidResponse
+        }
+        guard data.count <= 65_536 else { throw RemoteHukamnamaError.payloadTooLarge }
+        let payload = try JSONDecoder().decode(AvailableDatesResponse.self, from: data)
+        return Set(payload.dates)
+    }
+
+    private func fetchRecord(path: String) async throws -> HukamnamaRecord {
+        guard let baseURL else { throw RemoteHukamnamaError.endpointNotConfigured }
+        guard baseURL.scheme?.lowercased() == "https" else { throw RemoteHukamnamaError.insecureEndpoint }
+        let url = baseURL.appending(path: path)
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         request.cachePolicy = .reloadRevalidatingCacheData
@@ -56,6 +93,11 @@ final class RemoteHukamnamaRepository: RemoteHukamnamaRepositoryProtocol, @unche
         let payload = try JSONDecoder().decode(APIRecord.self, from: data)
         return try payload.domainRecord()
     }
+}
+
+private struct AvailableDatesResponse: Decodable {
+    let month: String
+    let dates: [String]
 }
 
 private struct APIRecord: Decodable {

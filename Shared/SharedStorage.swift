@@ -11,6 +11,7 @@ final class SharedStorage {
         static let isPremium = "isPremiumEntitlement"
         static let colorTheme = "widgetColorTheme"
         static let fontOption = "gurbaniFontOption"
+        static let frameStyle = "widgetFrameStyle"
     }
 
     private let defaults: UserDefaults?
@@ -25,7 +26,7 @@ final class SharedStorage {
     }
 
     var displayLanguage: DisplayLanguage {
-        get { value(for: Key.displayLanguage, default: .gurmukhiOnly) }
+        get { value(for: Key.displayLanguage, default: .gurmukhiPunjabi) }
         set { set(newValue, for: Key.displayLanguage) }
     }
 
@@ -56,10 +57,17 @@ final class SharedStorage {
         set { set(newValue, for: Key.fontOption) }
     }
 
-    /// The theme/font that should actually render, falling back to the free
-    /// defaults if the cached entitlement has lapsed since the user last picked one.
+    var frameStyle: WidgetFrameStyle {
+        get { value(for: Key.frameStyle, default: .plain) }
+        set { set(newValue, for: Key.frameStyle) }
+    }
+
+    /// The theme/font/frame that should actually render, falling back to the
+    /// free defaults if the cached entitlement has lapsed since the user last
+    /// picked one.
     var effectiveColorTheme: WidgetColorTheme { isPremium ? colorTheme : .classic }
     var effectiveFontOption: GurbaniFontOption { isPremium ? fontOption : .system }
+    var effectiveFrameStyle: WidgetFrameStyle { isPremium ? frameStyle : .plain }
 
     private func value<T: RawRepresentable>(for key: String, default fallback: T) -> T where T.RawValue == String {
         guard let rawValue = defaults?.string(forKey: key), let value = T(rawValue: rawValue) else {

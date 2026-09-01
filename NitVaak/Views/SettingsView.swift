@@ -43,6 +43,16 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                ForEach(WidgetFrameStyle.allCases) { style in
+                    frameRow(style)
+                }
+            } header: {
+                Text("Widget Theme")
+            } footer: {
+                Text("Border and ornamental style for Home Screen widgets, independent of color and typeface.")
+            }
+
             Section("Premium") {
                 if store.isPremium {
                     Label("NitVaak Premium is active", systemImage: "checkmark.seal.fill")
@@ -105,6 +115,22 @@ struct SettingsView: View {
         }
     }
 
+    private func frameRow(_ style: WidgetFrameStyle) -> some View {
+        Button {
+            select(style)
+        } label: {
+            HStack {
+                Text(style.title).foregroundStyle(.primary)
+                Spacer()
+                if style.isPremium && !store.isPremium {
+                    Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                } else if preferences.frameStyle == style {
+                    Image(systemName: "checkmark").foregroundStyle(NitVaakTheme.moss)
+                }
+            }
+        }
+    }
+
     private func select(_ theme: WidgetColorTheme) {
         guard !theme.isPremium || store.isPremium else {
             showPremium = true
@@ -119,6 +145,14 @@ struct SettingsView: View {
             return
         }
         preferences.fontOption = option
+    }
+
+    private func select(_ style: WidgetFrameStyle) {
+        guard !style.isPremium || store.isPremium else {
+            showPremium = true
+            return
+        }
+        preferences.frameStyle = style
     }
 }
 

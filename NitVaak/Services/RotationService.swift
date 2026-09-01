@@ -66,21 +66,66 @@ final class RotationService: @unchecked Sendable {
                     resolvedByIndex[index] = resolved
                     shabad = resolved
                 }
-                let compactText = shabad.lines.prefix(2).map(\.gurmukhi).joined(separator: "\n")
+                guard let selectedLine = Self.widgetLine(from: shabad) else {
+                    date = RotationSchedule.nextBoundary(after: date, frequency: frequency)
+                    continue
+                }
+                let largeLines = Self.widgetLines(from: shabad, limit: 3)
                 entries.append(WidgetTimelineEntryPayload(
                     date: date,
                     frequency: frequency,
                     content: WidgetGurbaniPayload(
                         id: shabad.id,
-                        gurmukhi: compactText,
+                        gurmukhi: selectedLine.gurmukhi,
                         ang: shabad.ang,
-                        sourceLabel: shabad.source
+                        sourceLabel: shabad.source,
+                        punjabiMeaning: selectedLine.punjabiTranslation,
+                        englishMeaning: selectedLine.englishTranslation,
+                        largeGurmukhi: largeLines.map(\.gurmukhi).joined(separator: "\n"),
+                        largePunjabiMeaning: Self.joinedTranslation(largeLines, keyPath: \.punjabiTranslation),
+                        largeEnglishMeaning: Self.joinedTranslation(largeLines, keyPath: \.englishTranslation)
                     )
                 ))
                 date = RotationSchedule.nextBoundary(after: date, frequency: frequency)
             }
         }
         return WidgetTimelinePayload(generatedAt: generatedAt, entries: entries)
+    }
+
+    /// A widget excerpt is always one intact line after the opening line. Among
+    /// complete candidates, prefer the shortest so small widgets can render it
+    /// without truncation. Source order breaks ties deterministically.
+    static func widgetLine(from shabad: GurbaniShabad) -> GurbaniLine? {
+        widgetLines(from: shabad, limit: 1).first
+    }
+
+    /// Selects the shortest intact lines that fit widgets best, then restores
+    /// their original order so a multi-line excerpt reads naturally.
+    static func widgetLines(from shabad: GurbaniShabad, limit: Int) -> [GurbaniLine] {
+        guard limit > 0 else { return [] }
+        let candidates = shabad.lines.dropFirst().filter {
+            !$0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && $0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("॥")
+        }
+        return candidates.sorted {
+            let lhsCount = $0.gurmukhi.count
+            let rhsCount = $1.gurmukhi.count
+            return lhsCount == rhsCount ? $0.order < $1.order : lhsCount < rhsCount
+        }
+        .prefix(limit)
+        .sorted { $0.order < $1.order }
+    }
+
+    private static func joinedTranslation(
+        _ lines: [GurbaniLine],
+        keyPath: KeyPath<GurbaniLine, String?>
+    ) -> String? {
+        let translations = lines.compactMap { line -> String? in
+            guard let value = line[keyPath: keyPath]?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !value.isEmpty else { return nil }
+            return value
+        }
+        return translations.isEmpty ? nil : translations.joined(separator: "\n")
     }
 
     private func entryCount(for frequency: RotationFrequency) -> Int {

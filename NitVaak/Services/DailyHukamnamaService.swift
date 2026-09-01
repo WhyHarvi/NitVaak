@@ -50,14 +50,28 @@ final class DailyHukamnamaService: ObservableObject {
             try recordCache.save(record)
             publish(resolved, fromCache: false)
         } catch {
-            do {
-                guard let cached = try recordCache.record(for: date) else { throw error }
-                let resolved = try await resolve(cached, repository: gurbaniRepository)
+            if let cached = recordCache.record(for: date),
+               let resolved = try? await resolve(cached, repository: gurbaniRepository) {
                 publish(resolved, fromCache: true)
-            } catch {
-                current = nil
-                state = .unavailable(error.localizedDescription)
+                return
             }
+            await fallBackToLatest(originalError: error, repository: gurbaniRepository)
+        }
+    }
+
+    /// Reached when nothing is verified for today yet and there's no local
+    /// cache for it either — most notably a fresh install opened before the
+    /// day's Amrit Vela ingestion has run. Shows the last verified Hukamnama
+    /// instead of leaving Home empty; `publish` labels it honestly.
+    private func fallBackToLatest(originalError: Error, repository: GurbaniRepositoryProtocol) async {
+        do {
+            let record = try await remoteRepository.latest()
+            let resolved = try await resolve(record, repository: repository)
+            try? recordCache.save(record)
+            publish(resolved, fromCache: false)
+        } catch {
+            current = nil
+            state = .unavailable(originalError.localizedDescription)
         }
     }
 
@@ -78,15 +92,24 @@ final class DailyHukamnamaService: ObservableObject {
         current = resolved
         state = .available(fromCache: fromCache)
         guard let sourceURL = resolved.record.sourceURL else { return }
-        let excerpt = resolved.shabad.lines.prefix(2).map(\.gurmukhi).joined(separator: "\n")
+        let selectedLine = RotationService.widgetLine(from: resolved.shabad)
+            ?? resolved.shabad.lines.dropFirst().first
+            ?? resolved.shabad.lines.first
+        guard let selectedLine else { return }
+        let largeLines = RotationService.widgetLines(from: resolved.shabad, limit: 3)
+        let largeExcerpt = (largeLines.isEmpty ? [selectedLine] : largeLines)
+            .map(\.gurmukhi)
+            .joined(separator: "\n")
+        let isToday = HukamnamaDay.key(for: resolved.record.date) == HukamnamaDay.key(for: .now)
         let payload = HukamnamaWidgetPayload(
             generatedAt: .now,
             dateKey: HukamnamaDay.key(for: resolved.record.date),
             content: WidgetGurbaniPayload(
                 id: resolved.shabad.id,
-                gurmukhi: excerpt,
+                gurmukhi: selectedLine.gurmukhi,
                 ang: resolved.record.ang,
-                sourceLabel: "Today’s Hukamnama · SGPC"
+                sourceLabel: isToday ? "Today’s Hukamnama · SGPC" : "Most Recent Hukamnama · SGPC",
+                largeGurmukhi: largeExcerpt
             ),
             sourceURL: sourceURL,
             punjabiExplanation: resolved.record.punjabiExplanation,
