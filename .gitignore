@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+build/
+Build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+NitVaak.xcodeproj/
