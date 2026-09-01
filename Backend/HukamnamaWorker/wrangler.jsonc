@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nitvaak-hukamnama",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-31",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "DATASET_VERSION": "4.8.7",
+    "SGPC_POSTS_ENDPOINT": "https://sgpc.net/wp-json/wp/v2/posts?categories=3&per_page=5&orderby=date&order=desc&_fields=id,date,link,slug,title,content"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nitvaak-hukamnama",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 23 * * *", "*/15 0-3 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  }
+}

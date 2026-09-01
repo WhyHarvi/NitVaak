@@ -36,6 +36,46 @@ final class HukamnamaServiceTests: XCTestCase {
         }
     }
 
+    func testMismatchedAngNeverDisplaysShabad() throws {
+        let repository = try makeRepository()
+        let record = HukamnamaRecord(
+            id: "wrong-ang",
+            date: Date(timeIntervalSince1970: 1_700_000_000),
+            ang: 99,
+            startingLineID: "a001",
+            shabadID: "abc",
+            endingLineID: "a002",
+            source: .sgpc
+        )
+        let service = HukamnamaService(
+            hukamnamaRepository: BundledHukamnamaRepository(records: [record]),
+            gurbaniRepository: repository
+        )
+        XCTAssertThrowsError(try service.resolve(record)) { error in
+            XCTAssertEqual(error as? HukamnamaServiceError, .angMismatch(expected: 99, actual: 1))
+        }
+    }
+
+    func testReversedBoundariesNeverDisplayShabad() throws {
+        let repository = try makeRepository()
+        let record = HukamnamaRecord(
+            id: "reversed-lines",
+            date: Date(timeIntervalSince1970: 1_700_000_000),
+            ang: 1,
+            startingLineID: "a002",
+            shabadID: "abc",
+            endingLineID: "a001",
+            source: .sgpc
+        )
+        let service = HukamnamaService(
+            hukamnamaRepository: BundledHukamnamaRepository(records: [record]),
+            gurbaniRepository: repository
+        )
+        XCTAssertThrowsError(try service.resolve(record)) { error in
+            XCTAssertEqual(error as? HukamnamaServiceError, .boundaryOrderMismatch)
+        }
+    }
+
     private func record(shabadID: String, startingLineID: String?) -> HukamnamaRecord {
         HukamnamaRecord(
             id: "verified-test-reference",
@@ -53,4 +93,3 @@ final class HukamnamaServiceTests: XCTestCase {
         return GurbaniRepository(database: try GurbaniDatabase(url: url), sourceName: "NitVaak Test Fixture")
     }
 }
-

@@ -1,0 +1,21 @@
+{
+  "name": "nitvaak-hukamnama-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:index": "node scripts/build-shabad-index.mjs",
+    "check": "wrangler types --check && tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply nitvaak-hukamnama --local",
+    "db:seed:local": "wrangler d1 execute nitvaak-hukamnama --local --file seed/shabad-index.sql",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "latest",
+    "@types/node": "^26.4.0",
+    "typescript": "latest",
+    "vitest": "latest",
+    "wrangler": "latest"
+  }
+}

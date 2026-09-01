@@ -2,6 +2,7 @@ import SwiftUI
 
 struct VerseDetailView: View {
     let verse: GurbaniVerse
+    var title: String = "Verse"
     @EnvironmentObject private var preferences: PreferencesService
 
     var body: some View {
@@ -26,7 +27,7 @@ struct VerseDetailView: View {
             }
             .padding(24)
         }
-        .navigationTitle("Verse")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
 

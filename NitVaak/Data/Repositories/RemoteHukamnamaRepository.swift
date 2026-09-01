@@ -1,0 +1,124 @@
+import Foundation
+
+protocol RemoteHukamnamaRepositoryProtocol: Sendable {
+    func today() async throws -> HukamnamaRecord
+}
+
+enum RemoteHukamnamaError: LocalizedError, Equatable {
+    case endpointNotConfigured
+    case insecureEndpoint
+    case invalidResponse
+    case unavailable
+    case payloadTooLarge
+    case recordNotVerified
+    case invalidDate
+    case invalidSource
+    case datasetMismatch(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .endpointNotConfigured: "The NitVaak Hukamnama service has not been configured."
+        case .insecureEndpoint: "The Hukamnama service must use HTTPS."
+        case .invalidResponse: "The Hukamnama service returned an invalid response."
+        case .unavailable: "Today’s verified Hukamnama is not available yet."
+        case .payloadTooLarge: "The Hukamnama metadata response was unexpectedly large."
+        case .recordNotVerified: "The Hukamnama service did not mark this record as verified."
+        case .invalidDate: "The Hukamnama service returned an invalid date."
+        case .invalidSource: "The Hukamnama service returned an invalid source reference."
+        case .datasetMismatch(let version): "The Hukamnama was verified against Shabad OS \(version), not the bundled corpus."
+        }
+    }
+}
+
+final class RemoteHukamnamaRepository: RemoteHukamnamaRepositoryProtocol, @unchecked Sendable {
+    private let baseURL: URL?
+    private let session: URLSession
+
+    init(baseURL: URL?, session: URLSession = .shared) {
+        self.baseURL = baseURL
+        self.session = session
+    }
+
+    func today() async throws -> HukamnamaRecord {
+        guard let baseURL else { throw RemoteHukamnamaError.endpointNotConfigured }
+        guard baseURL.scheme?.lowercased() == "https" else { throw RemoteHukamnamaError.insecureEndpoint }
+        let url = baseURL.appending(path: "v1/hukamnama/today")
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadRevalidatingCacheData
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw RemoteHukamnamaError.invalidResponse }
+        if http.statusCode == 404 { throw RemoteHukamnamaError.unavailable }
+        guard http.statusCode == 200 else { throw RemoteHukamnamaError.invalidResponse }
+        guard data.count <= 65_536 else { throw RemoteHukamnamaError.payloadTooLarge }
+        let payload = try JSONDecoder().decode(APIRecord.self, from: data)
+        return try payload.domainRecord()
+    }
+}
+
+private struct APIRecord: Decodable {
+    let id: String
+    let status: String
+    let date: String
+    let ang: Int
+    let shabadId: String
+    let startLineId: String
+    let endLineId: String
+    let source: String
+    let sourceURL: URL
+    let datasetVersion: String
+    let verifiedAt: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case id, status, date, ang, shabadId, startLineId, endLineId
+        case source, sourceURL, datasetVersion, verifiedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        status = try values.decode(String.self, forKey: .status)
+        date = try values.decode(String.self, forKey: .date)
+        ang = try values.decode(Int.self, forKey: .ang)
+        shabadId = try values.decode(String.self, forKey: .shabadId)
+        startLineId = try values.decode(String.self, forKey: .startLineId)
+        endLineId = try values.decode(String.self, forKey: .endLineId)
+        source = try values.decode(String.self, forKey: .source)
+        sourceURL = try values.decode(URL.self, forKey: .sourceURL)
+        datasetVersion = try values.decode(String.self, forKey: .datasetVersion)
+        let timestamp = try values.decode(String.self, forKey: .verifiedAt)
+        guard let parsed = ISO8601DateFormatter().date(from: timestamp) else {
+            throw RemoteHukamnamaError.invalidResponse
+        }
+        verifiedAt = parsed
+    }
+
+    func domainRecord() throws -> HukamnamaRecord {
+        guard status == "verified" else { throw RemoteHukamnamaError.recordNotVerified }
+        guard source == HukamnamaSource.sgpc.rawValue,
+              sourceURL.scheme?.lowercased() == "https",
+              sourceURL.host?.lowercased() == "sgpc.net" else {
+            throw RemoteHukamnamaError.invalidSource
+        }
+        guard datasetVersion == SharedConstants.datasetVersion else {
+            throw RemoteHukamnamaError.datasetMismatch(datasetVersion)
+        }
+        guard let resolvedDate = HukamnamaDay.date(from: date) else {
+            throw RemoteHukamnamaError.invalidDate
+        }
+        return HukamnamaRecord(
+            id: id,
+            date: resolvedDate,
+            ang: ang,
+            startingLineID: startLineId,
+            shabadID: shabadId,
+            endingLineID: endLineId,
+            source: .sgpc,
+            sourceURL: sourceURL,
+            fetchedAt: verifiedAt,
+            datasetVersion: datasetVersion
+        )
+    }
+}

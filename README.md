@@ -98,16 +98,20 @@ General NitVaak rotation and the real daily Sri Harmandir Sahib Hukamnama are se
 
 ```text
 Shabad OS corpus → GurbaniRepository → deterministic NitVaak rotation
-Hukamnama metadata → HukamnamaRepository → HukamnamaService → exact corpus reference
+SGPC Daily Mukhwak → Cloudflare Worker + D1 → verified stable IDs
+                                              ↓
+local Shabad OS corpus ← iOS validation/cache ← app + dedicated widget
 ```
 
-`hukamnama-records.json` is intentionally empty until verified records are available. A Hukamnama record contains stable Shabad/line references, not manually copied Gurbani. `HukamnamaService` rejects missing references, mismatched boundary lines, unresolved Shabads, and development records. The app does not scrape SGPC, and the widget performs no network requests.
+The Worker in [Backend/HukamnamaWorker](Backend/HukamnamaWorker) polls SGPC's official WordPress API during the Amritsar morning. It extracts the first Gurbani paragraph and Ang, then requires one unique fingerprint match against an index generated from the same pinned Shabad OS 4.8.7 database bundled by the app. Its public JSON contains stable Shabad and line IDs—not the Gurbani body. Failed, missing, or ambiguous matches are recorded but never published.
 
-Future official, bundled, or server-synchronized metadata can replace the repository implementation without changing Gurbani corpus access or UI models.
+The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. Only a verified same-day record is cached. The dedicated Hukamnama widget reads a separate App Group cache, makes no network request, and never displays yesterday's Hukamnama as today's.
+
+To connect a build, deploy the Worker as described in its README and set `NITVAAK_HUKAMNAMA_BASE_URL` on the NitVaak target to the Worker's HTTPS origin. Leaving it empty is a safe development state: the existing rotating NitVaak card works, while the daily section reports that the service is not configured.
 
 ## Tests
 
-The `NitVaakTests` target covers deterministic rotation boundaries, the real 4.8.7 schema mapping using a small structural fixture, Shabad line ordering, strict Hukamnama resolution failures, and widget-cache encoding/order/fallback behavior. The fixture is explicitly development-only and is excluded from production targets.
+The `NitVaakTests` target covers deterministic rotation boundaries, the real 4.8.7 schema mapping using a small structural fixture, Shabad line ordering, remote metadata validation, same-day caching, strict Hukamnama resolution failures, and both widget caches. The Worker has separate parser and fingerprint tests. The fixture is explicitly development-only and is excluded from production targets.
 
 ## Project layout
 

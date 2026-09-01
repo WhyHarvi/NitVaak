@@ -7,6 +7,7 @@ struct GurbaniVerse: Identifiable, Hashable {
     let punjabiMeaning: String?
     let englishMeaning: String?
     let ang: Int?
+    let raagOrSection: String?
     let source: String?
 
     init(shabad: GurbaniShabad) {
@@ -15,6 +16,7 @@ struct GurbaniVerse: Identifiable, Hashable {
         punjabiMeaning = nil
         englishMeaning = nil
         ang = shabad.ang
+        raagOrSection = shabad.section
         source = [shabad.source, shabad.writer].compactMap { $0 }.joined(separator: " · ")
     }
 }

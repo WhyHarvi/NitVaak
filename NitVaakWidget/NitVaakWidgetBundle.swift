@@ -5,6 +5,6 @@ import WidgetKit
 struct NitVaakWidgetBundle: WidgetBundle {
     var body: some Widget {
         NitVaakWidget()
+        HukamnamaWidget()
     }
 }
-

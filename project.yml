@@ -36,6 +36,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaak
         PRODUCT_NAME: NitVaak
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+        NITVAAK_HUKAMNAMA_BASE_URL: ""
     info:
       path: Build/NitVaak-Info.plist
       properties:
@@ -55,6 +56,7 @@ targets:
         UIAppFonts:
           - BalooPaaji2-Variable.ttf
           - MuktaMahee-Medium.ttf
+        NitVaakHukamnamaBaseURL: $(NITVAAK_HUKAMNAMA_BASE_URL)
     entitlements:
       path: NitVaak/NitVaak.entitlements
       properties:

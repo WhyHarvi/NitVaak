@@ -10,3 +10,6 @@ xcuserdata/
 NitVaak.xcodeproj/
 NitVaak/Data/Sources/gurbani.sqlite
 NitVaakTests/Fixtures/gurbani-test.sqlite
+Backend/HukamnamaWorker/node_modules/
+Backend/HukamnamaWorker/.wrangler/
+Backend/HukamnamaWorker/.dev.vars

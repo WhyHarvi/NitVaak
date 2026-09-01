@@ -38,3 +38,9 @@ struct WidgetTimelinePayload: Codable, Hashable {
     }
 }
 
+struct HukamnamaWidgetPayload: Codable, Hashable {
+    let generatedAt: Date
+    let dateKey: String
+    let content: WidgetGurbaniPayload
+    let sourceURL: URL
+}

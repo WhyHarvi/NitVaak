@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct NitVaakApp: App {
     @StateObject private var gurbaniService = GurbaniService()
+    @StateObject private var dailyHukamnamaService = DailyHukamnamaService()
     @StateObject private var preferencesService = PreferencesService()
     @StateObject private var storeService = StoreService()
 
@@ -11,6 +12,7 @@ struct NitVaakApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(gurbaniService)
+                .environmentObject(dailyHukamnamaService)
                 .environmentObject(preferencesService)
                 .environmentObject(storeService)
         }
@@ -33,4 +35,3 @@ private struct RootView: View {
         .tint(NitVaakTheme.moss)
     }
 }
-

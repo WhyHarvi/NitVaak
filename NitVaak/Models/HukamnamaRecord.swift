@@ -15,10 +15,36 @@ struct HukamnamaRecord: Codable, Identifiable, Hashable {
     let shabadID: String?
     let endingLineID: String?
     let source: HukamnamaSource
+    let sourceURL: URL?
+    let fetchedAt: Date?
+    let datasetVersion: String?
+
+    init(
+        id: String,
+        date: Date,
+        ang: Int?,
+        startingLineID: String?,
+        shabadID: String?,
+        endingLineID: String?,
+        source: HukamnamaSource,
+        sourceURL: URL? = nil,
+        fetchedAt: Date? = nil,
+        datasetVersion: String? = nil
+    ) {
+        self.id = id
+        self.date = date
+        self.ang = ang
+        self.startingLineID = startingLineID
+        self.shabadID = shabadID
+        self.endingLineID = endingLineID
+        self.source = source
+        self.sourceURL = sourceURL
+        self.fetchedAt = fetchedAt
+        self.datasetVersion = datasetVersion
+    }
 }
 
 struct ResolvedHukamnama: Hashable {
     let record: HukamnamaRecord
     let shabad: GurbaniShabad
 }
-
