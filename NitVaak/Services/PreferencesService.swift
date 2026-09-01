@@ -6,6 +6,8 @@ final class PreferencesService: ObservableObject {
     @Published var frequency: RotationFrequency { didSet { saveAndReload() } }
     @Published var displayLanguage: DisplayLanguage { didSet { saveAndReload() } }
     @Published var contentMode: ContentMode { didSet { saveAndReload() } }
+    @Published var colorTheme: WidgetColorTheme { didSet { saveAndReload() } }
+    @Published var fontOption: GurbaniFontOption { didSet { saveAndReload() } }
 
     private let storage: SharedStorage
 
@@ -14,16 +16,26 @@ final class PreferencesService: ObservableObject {
         frequency = storage.rotationFrequency
         displayLanguage = storage.displayLanguage
         contentMode = storage.contentMode
+        colorTheme = storage.colorTheme
+        fontOption = storage.fontOption
     }
 
     var preferences: WidgetPreferences {
-        WidgetPreferences(rotationFrequency: frequency, displayLanguage: displayLanguage, contentMode: contentMode)
+        WidgetPreferences(
+            rotationFrequency: frequency,
+            displayLanguage: displayLanguage,
+            contentMode: contentMode,
+            colorTheme: colorTheme,
+            fontOption: fontOption
+        )
     }
 
     private func saveAndReload() {
         storage.rotationFrequency = frequency
         storage.displayLanguage = displayLanguage
         storage.contentMode = contentMode
+        storage.colorTheme = colorTheme
+        storage.fontOption = fontOption
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
     }
 }

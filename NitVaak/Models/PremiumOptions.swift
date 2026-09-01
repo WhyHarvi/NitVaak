@@ -1,0 +1,121 @@
+import SwiftUI
+
+/// Widget background/accent theme. `.classic` is free; every other case is a premium
+/// unlock gated behind `StoreService.isPremium`. Applies to widgets only — the main
+/// app keeps its own fixed `NitVaakTheme`.
+enum WidgetColorTheme: String, Codable, CaseIterable, Identifiable {
+    case classic
+    case midnight
+    case ivoryGold
+    case duskRose
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .classic: "Classic"
+        case .midnight: "Midnight"
+        case .ivoryGold: "Ivory & Gold"
+        case .duskRose: "Dusk Rose"
+        }
+    }
+
+    var isPremium: Bool { self != .classic }
+
+    var palette: WidgetThemePalette {
+        switch self {
+        case .classic:
+            WidgetThemePalette(
+                background: Color(red: 0.91, green: 0.86, blue: 0.78),
+                accent: Color(red: 0.69, green: 0.55, blue: 0.43),
+                symbol: Color(red: 0.31, green: 0.38, blue: 0.24),
+                primaryText: Color(red: 0.16, green: 0.16, blue: 0.14),
+                secondaryText: Color(red: 0.16, green: 0.16, blue: 0.14).opacity(0.6)
+            )
+        case .midnight:
+            WidgetThemePalette(
+                background: Color(red: 0.10, green: 0.12, blue: 0.20),
+                accent: Color(red: 0.80, green: 0.67, blue: 0.41),
+                symbol: Color(red: 0.80, green: 0.67, blue: 0.41),
+                primaryText: Color(red: 0.95, green: 0.94, blue: 0.90),
+                secondaryText: Color(red: 0.95, green: 0.94, blue: 0.90).opacity(0.62)
+            )
+        case .ivoryGold:
+            WidgetThemePalette(
+                background: Color(red: 0.97, green: 0.94, blue: 0.87),
+                accent: Color(red: 0.55, green: 0.16, blue: 0.16),
+                symbol: Color(red: 0.55, green: 0.16, blue: 0.16),
+                primaryText: Color(red: 0.20, green: 0.14, blue: 0.10),
+                secondaryText: Color(red: 0.20, green: 0.14, blue: 0.10).opacity(0.6)
+            )
+        case .duskRose:
+            WidgetThemePalette(
+                background: Color(red: 0.94, green: 0.87, blue: 0.87),
+                accent: Color(red: 0.38, green: 0.20, blue: 0.30),
+                symbol: Color(red: 0.38, green: 0.20, blue: 0.30),
+                primaryText: Color(red: 0.24, green: 0.16, blue: 0.20),
+                secondaryText: Color(red: 0.24, green: 0.16, blue: 0.20).opacity(0.6)
+            )
+        }
+    }
+}
+
+struct WidgetThemePalette {
+    let background: Color
+    let accent: Color
+    let symbol: Color
+    let primaryText: Color
+    let secondaryText: Color
+}
+
+/// Gurbani display typeface. `.system` is free; the rest are premium and require
+/// their `.ttf` bundled as an `UIAppFonts` entry (see project.yml) since iOS's
+/// system font falls back to a generic Gurmukhi face that doesn't vary by design.
+enum GurbaniFontOption: String, Codable, CaseIterable, Identifiable {
+    case system
+    case balooPaaji2
+    case muktaMahee
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "System Serif"
+        case .balooPaaji2: "Baloo Paaji"
+        case .muktaMahee: "Mukta Mahee"
+        }
+    }
+
+    var isPremium: Bool { self != .system }
+
+    private var postScriptName: String? {
+        switch self {
+        case .system: nil
+        case .balooPaaji2: "BalooPaaji2-Regular"
+        case .muktaMahee: "MuktaMahee-Medium"
+        }
+    }
+
+    func font(_ style: Font.TextStyle, weight: Font.Weight = .medium) -> Font {
+        guard let postScriptName else {
+            return .system(style, design: .serif).weight(weight)
+        }
+        return .custom(postScriptName, size: Self.approximateSize(for: style), relativeTo: style)
+    }
+
+    private static func approximateSize(for style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline, .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        @unknown default: 17
+        }
+    }
+}

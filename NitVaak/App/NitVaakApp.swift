@@ -5,12 +5,14 @@ import SwiftUI
 struct NitVaakApp: App {
     @StateObject private var gurbaniService = GurbaniService()
     @StateObject private var preferencesService = PreferencesService()
+    @StateObject private var storeService = StoreService()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(gurbaniService)
                 .environmentObject(preferencesService)
+                .environmentObject(storeService)
         }
         .modelContainer(for: FavoriteVerse.self)
     }

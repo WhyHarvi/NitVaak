@@ -3,6 +3,7 @@ import SwiftUI
 struct GurbaniCard: View {
     let verse: GurbaniVerse
     let displayLanguage: DisplayLanguage
+    let fontOption: GurbaniFontOption
     let isFavorite: Bool
     let onFavorite: () -> Void
 
@@ -14,7 +15,7 @@ struct GurbaniCard: View {
                     .frame(width: 4)
 
                 Text(verse.gurmukhi)
-                    .font(.system(.title2, design: .serif, weight: .medium))
+                    .font(fontOption.font(.title2, weight: .medium))
                     .lineSpacing(7)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("Gurmukhi text: \(verse.gurmukhi)")

@@ -8,6 +8,9 @@ final class SharedStorage {
         static let displayLanguage = "displayLanguage"
         static let contentMode = "contentMode"
         static let favoriteSourceIDs = "favoriteSourceIDs"
+        static let isPremium = "isPremiumEntitlement"
+        static let colorTheme = "widgetColorTheme"
+        static let fontOption = "gurbaniFontOption"
     }
 
     private let defaults: UserDefaults?
@@ -35,6 +38,28 @@ final class SharedStorage {
         get { Set(defaults?.stringArray(forKey: Key.favoriteSourceIDs) ?? []) }
         set { defaults?.set(Array(newValue).sorted(), forKey: Key.favoriteSourceIDs) }
     }
+
+    /// Cached mirror of `StoreService.isPremium`, written by the main app so the
+    /// widget extension can gate premium rendering without calling StoreKit itself.
+    var isPremium: Bool {
+        get { defaults?.bool(forKey: Key.isPremium) ?? false }
+        set { defaults?.set(newValue, forKey: Key.isPremium) }
+    }
+
+    var colorTheme: WidgetColorTheme {
+        get { value(for: Key.colorTheme, default: .classic) }
+        set { set(newValue, for: Key.colorTheme) }
+    }
+
+    var fontOption: GurbaniFontOption {
+        get { value(for: Key.fontOption, default: .system) }
+        set { set(newValue, for: Key.fontOption) }
+    }
+
+    /// The theme/font that should actually render, falling back to the free
+    /// defaults if the cached entitlement has lapsed since the user last picked one.
+    var effectiveColorTheme: WidgetColorTheme { isPremium ? colorTheme : .classic }
+    var effectiveFontOption: GurbaniFontOption { isPremium ? fontOption : .system }
 
     private func value<T: RawRepresentable>(for key: String, default fallback: T) -> T where T.RawValue == String {
         guard let rawValue = defaults?.string(forKey: key), let value = T(rawValue: rawValue) else {

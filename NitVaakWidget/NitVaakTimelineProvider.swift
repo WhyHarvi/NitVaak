@@ -7,6 +7,8 @@ struct NitVaakEntry: TimelineEntry {
     let displayLanguage: DisplayLanguage
     let frequency: RotationFrequency
     let isPrepared: Bool
+    let colorTheme: WidgetColorTheme
+    let fontOption: GurbaniFontOption
 }
 
 struct NitVaakTimelineProvider: AppIntentTimelineProvider {
@@ -44,7 +46,9 @@ struct NitVaakTimelineProvider: AppIntentTimelineProvider {
                 content: $0.content,
                 displayLanguage: storage.displayLanguage,
                 frequency: frequency,
-                isPrepared: true
+                isPrepared: true,
+                colorTheme: storage.effectiveColorTheme,
+                fontOption: storage.effectiveFontOption
             )
         }
     }
@@ -55,7 +59,9 @@ struct NitVaakTimelineProvider: AppIntentTimelineProvider {
             content: .unavailable,
             displayLanguage: .gurmukhiOnly,
             frequency: frequency,
-            isPrepared: false
+            isPrepared: false,
+            colorTheme: storage.effectiveColorTheme,
+            fontOption: storage.effectiveFontOption
         )
     }
 }

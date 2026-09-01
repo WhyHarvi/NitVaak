@@ -8,3 +8,5 @@ xcuserdata/
 *.xccheckout
 *.moved-aside
 NitVaak.xcodeproj/
+NitVaak/Data/Sources/gurbani.sqlite
+NitVaakTests/Fixtures/gurbani-test.sqlite

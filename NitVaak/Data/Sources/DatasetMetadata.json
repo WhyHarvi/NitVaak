@@ -1,0 +1,8 @@
+{
+  "source": "Shabad OS Database",
+  "version": "4.8.7",
+  "releaseDate": "2022-10-15",
+  "expectedByteCount": 158707712,
+  "sha256": "d8e071347bd5485cc6aa2533c1f51347a16ed1724b4d8abaa4939520257074c2",
+  "upstreamURL": "https://github.com/shabados/database/releases/tag/4.8.7"
+}

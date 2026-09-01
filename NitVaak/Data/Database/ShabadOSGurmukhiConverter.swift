@@ -18,10 +18,19 @@ enum ShabadOSGurmukhiConverter {
         for (pattern, replacement) in regexReplacements {
             result = result.replacingOccurrences(of: pattern, with: replacement, options: .regularExpression)
         }
+        // NSString replacement works over UTF-16 code units, matching JavaScript's
+        // String.replace behavior. Swift.String cannot find a Latin base character
+        // after an earlier mapping turns its following vowel into a combining mark.
+        let mapped = NSMutableString(string: result)
         for (source, replacement) in literalMappings {
-            result = result.replacingOccurrences(of: source, with: replacement)
+            mapped.replaceOccurrences(
+                of: source,
+                with: replacement,
+                options: .literal,
+                range: NSRange(location: 0, length: mapped.length)
+            )
         }
-        return result
+        return mapped as String
     }
 
     private static let literalMappings: [(String, String)] = [
@@ -49,4 +58,3 @@ enum ShabadOSGurmukhiConverter {
         ("¡", "ੴ"), ("æ", "਼"), ("‚", "❁")
     ]
 }
-

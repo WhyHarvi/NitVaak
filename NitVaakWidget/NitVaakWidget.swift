@@ -8,7 +8,7 @@ struct NitVaakWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: NitVaakConfigurationIntent.self, provider: NitVaakTimelineProvider()) { entry in
             NitVaakWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetPalette.background }
+                .containerBackground(for: .widget) { entry.colorTheme.palette.background }
         }
         .configurationDisplayName("NitVaak")
         .description("Keep Gurbani visible throughout your day.")

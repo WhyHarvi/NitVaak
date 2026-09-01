@@ -44,5 +44,7 @@ struct WidgetPreferences: Equatable {
     var rotationFrequency: RotationFrequency
     var displayLanguage: DisplayLanguage
     var contentMode: ContentMode
+    var colorTheme: WidgetColorTheme
+    var fontOption: GurbaniFontOption
 }
 

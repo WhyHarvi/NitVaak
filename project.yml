@@ -19,9 +19,14 @@ targets:
       - path: NitVaak
         excludes:
           - Resources
+          - Data/Sources
       - path: Shared
       - path: NitVaak/Resources
         buildPhase: resources
+      - path: NitVaak/Data/Sources
+        buildPhase: resources
+        excludes:
+          - README.md
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaak
@@ -43,6 +48,9 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
+        UIAppFonts:
+          - BalooPaaji2-Variable.ttf
+          - MuktaMahee-Medium.ttf
     entitlements:
       path: NitVaak/NitVaak.entitlements
       properties:
@@ -51,16 +59,16 @@ targets:
     dependencies:
       - target: NitVaakWidget
         embed: true
+      - sdk: libsqlite3.tbd
   NitVaakWidget:
     type: app-extension
     platform: iOS
     sources:
       - path: NitVaakWidget
       - path: Shared
-      - path: NitVaak/Models/GurbaniVerse.swift
       - path: NitVaak/Models/WidgetPreferences.swift
-      - path: NitVaak/Services/GurbaniService.swift
-      - path: NitVaak/Resources
+      - path: NitVaak/Models/PremiumOptions.swift
+      - path: NitVaak/Resources/Fonts
         buildPhase: resources
     settings:
       base:
@@ -74,8 +82,27 @@ targets:
         CFBundleDisplayName: NitVaak
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts:
+          - BalooPaaji2-Variable.ttf
+          - MuktaMahee-Medium.ttf
     entitlements:
       path: NitVaakWidget/NitVaakWidget.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.harvi.NitVaak
+  NitVaakTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NitVaakTests
+        excludes:
+          - Fixtures
+      - path: NitVaakTests/Fixtures
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaakTests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: NitVaak
+      - sdk: libsqlite3.tbd

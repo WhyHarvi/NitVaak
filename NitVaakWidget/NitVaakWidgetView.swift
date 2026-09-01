@@ -1,15 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-enum WidgetPalette {
-    static let background = Color(red: 0.91, green: 0.86, blue: 0.78)
-    static let moss = Color(red: 0.31, green: 0.38, blue: 0.24)
-    static let clay = Color(red: 0.69, green: 0.55, blue: 0.43)
-}
-
 struct NitVaakWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: NitVaakEntry
+
+    private var palette: WidgetThemePalette { entry.colorTheme.palette }
 
     var body: some View {
         switch family {
@@ -27,19 +23,20 @@ struct NitVaakWidgetView: View {
             HStack {
                 Text("ੴ")
                     .font(.system(.title2, design: .serif))
-                    .foregroundStyle(WidgetPalette.moss)
+                    .foregroundStyle(palette.symbol)
                 Spacer()
                 Text(entry.frequency.title)
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.secondaryText)
             }
 
             HStack(alignment: .top, spacing: 8) {
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(WidgetPalette.clay)
+                    .fill(palette.accent)
                     .frame(width: 3)
                 Text(entry.content.gurmukhi)
-                    .font(.system(family == .systemSmall ? .body : .title3, design: .serif, weight: .medium))
+                    .font(entry.fontOption.font(family == .systemSmall ? .body : .title3, weight: .medium))
+                    .foregroundStyle(palette.primaryText)
                     .lineSpacing(3)
                     .lineLimit(family == .systemSmall ? 5 : 4)
                     .minimumScaleFactor(0.72)
@@ -48,7 +45,7 @@ struct NitVaakWidgetView: View {
             if !entry.isPrepared {
                 Text("Verified content has not been prepared yet.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.secondaryText)
                     .lineLimit(2)
             }
 
@@ -56,7 +53,7 @@ struct NitVaakWidgetView: View {
 
             Text(entry.content.sourceLabel ?? "NitVaak")
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
         }
     }
@@ -65,7 +62,7 @@ struct NitVaakWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("ੴ NitVaak").font(.caption.weight(.semibold))
             Text(entry.isPrepared ? entry.content.gurmukhi : "Open NitVaak to prepare Gurbani")
-                .font(.system(.caption, design: .serif))
+                .font(entry.fontOption.font(.caption))
                 .lineLimit(2)
         }
     }

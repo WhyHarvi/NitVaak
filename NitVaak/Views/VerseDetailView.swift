@@ -2,12 +2,13 @@ import SwiftUI
 
 struct VerseDetailView: View {
     let verse: GurbaniVerse
+    @EnvironmentObject private var preferences: PreferencesService
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(verse.gurmukhi)
-                    .font(.system(.title, design: .serif, weight: .medium))
+                    .font(preferences.fontOption.font(.title, weight: .medium))
                     .lineSpacing(9)
 
                 if let punjabi = verse.punjabiMeaning {

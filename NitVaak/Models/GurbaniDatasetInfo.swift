@@ -5,6 +5,6 @@ struct GurbaniDatasetInfo: Codable, Hashable {
     let version: String
     let releaseDate: String
     let expectedByteCount: Int
+    let sha256: String
     let upstreamURL: String
 }
-

@@ -45,10 +45,27 @@ final class RotationService: @unchecked Sendable {
 
     func widgetTimeline(generatedAt: Date = .now, candidateIDs: [String] = []) throws -> WidgetTimelinePayload {
         var entries: [WidgetTimelineEntryPayload] = []
+        let sortedCandidates = candidateIDs.sorted()
+        let availableCount = sortedCandidates.isEmpty ? try repository.totalShabadCount() : sortedCandidates.count
+        guard availableCount > 0 else { throw RotationServiceError.emptyCorpus }
+        var resolvedByIndex: [Int: GurbaniShabad] = [:]
+
         for frequency in RotationFrequency.allCases {
             var date = generatedAt
             for _ in 0..<entryCount(for: frequency) {
-                let shabad = try shabad(for: date, frequency: frequency, candidateIDs: candidateIDs)
+                let period = RotationSchedule.periodIndex(for: date, frequency: frequency)
+                let index = ((period % availableCount) + availableCount) % availableCount
+                let shabad: GurbaniShabad
+                if let cached = resolvedByIndex[index] {
+                    shabad = cached
+                } else {
+                    let resolved = sortedCandidates.isEmpty
+                        ? try repository.shabad(at: index)
+                        : try repository.shabad(id: sortedCandidates[index])
+                    guard let resolved else { throw RotationServiceError.selectionFailed(index) }
+                    resolvedByIndex[index] = resolved
+                    shabad = resolved
+                }
                 let compactText = shabad.lines.prefix(2).map(\.gurmukhi).joined(separator: "\n")
                 entries.append(WidgetTimelineEntryPayload(
                     date: date,

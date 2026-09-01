@@ -30,6 +30,7 @@ struct HomeView: View {
                     GurbaniCard(
                         verse: verse,
                         displayLanguage: preferences.displayLanguage,
+                        fontOption: preferences.fontOption,
                         isFavorite: isCurrentFavorite,
                         onFavorite: toggleFavorite
                     )
