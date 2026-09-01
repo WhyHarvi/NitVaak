@@ -43,4 +43,22 @@ struct HukamnamaWidgetPayload: Codable, Hashable {
     let dateKey: String
     let content: WidgetGurbaniPayload
     let sourceURL: URL
+    let punjabiExplanation: String?
+    let englishTranslation: String?
+
+    init(
+        generatedAt: Date,
+        dateKey: String,
+        content: WidgetGurbaniPayload,
+        sourceURL: URL,
+        punjabiExplanation: String? = nil,
+        englishTranslation: String? = nil
+    ) {
+        self.generatedAt = generatedAt
+        self.dateKey = dateKey
+        self.content = content
+        self.sourceURL = sourceURL
+        self.punjabiExplanation = punjabiExplanation
+        self.englishTranslation = englishTranslation
+    }
 }

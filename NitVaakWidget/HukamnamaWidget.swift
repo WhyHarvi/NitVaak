@@ -6,6 +6,8 @@ struct HukamnamaEntry: TimelineEntry {
     let content: WidgetGurbaniPayload
     let sourceURL: URL?
     let isVerifiedForToday: Bool
+    let displayLanguage: DisplayLanguage
+    let meaning: String?
     let colorTheme: WidgetColorTheme
     let fontOption: GurbaniFontOption
 }
@@ -40,6 +42,8 @@ struct HukamnamaTimelineProvider: TimelineProvider {
             content: payload.content,
             sourceURL: payload.sourceURL,
             isVerifiedForToday: true,
+            displayLanguage: storage.displayLanguage,
+            meaning: meaning(from: payload, language: storage.displayLanguage),
             colorTheme: storage.effectiveColorTheme,
             fontOption: storage.effectiveFontOption
         )
@@ -56,9 +60,19 @@ struct HukamnamaTimelineProvider: TimelineProvider {
             ),
             sourceURL: nil,
             isVerifiedForToday: false,
+            displayLanguage: .gurmukhiOnly,
+            meaning: nil,
             colorTheme: storage.effectiveColorTheme,
             fontOption: storage.effectiveFontOption
         )
+    }
+
+    private func meaning(from payload: HukamnamaWidgetPayload, language: DisplayLanguage) -> String? {
+        switch language {
+        case .gurmukhiOnly: nil
+        case .gurmukhiPunjabi: payload.punjabiExplanation
+        case .gurmukhiEnglish: payload.englishTranslation
+        }
     }
 }
 
@@ -100,8 +114,18 @@ struct HukamnamaWidgetView: View {
                 .font(entry.fontOption.font(family == .systemSmall ? .body : .title3))
                 .foregroundStyle(palette.primaryText)
                 .lineSpacing(3)
-                .lineLimit(family == .systemSmall ? 5 : 4)
+                .lineLimit(entry.meaning == nil ? (family == .systemSmall ? 5 : 4) : 3)
                 .minimumScaleFactor(0.72)
+
+            if let meaning = entry.meaning {
+                Text(meaningLabel)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(palette.symbol)
+                Text(meaning)
+                    .font(.caption)
+                    .foregroundStyle(palette.secondaryText)
+                    .lineLimit(family == .systemSmall ? 2 : 3)
+            }
 
             Spacer(minLength: 0)
 
@@ -118,7 +142,20 @@ struct HukamnamaWidgetView: View {
                 .font(.caption.weight(.semibold))
             Text(entry.content.gurmukhi)
                 .font(entry.fontOption.font(.caption))
-                .lineLimit(2)
+                .lineLimit(entry.meaning == nil ? 2 : 1)
+            if let meaning = entry.meaning {
+                Text(meaning)
+                    .font(.caption2)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var meaningLabel: String {
+        switch entry.displayLanguage {
+        case .gurmukhiOnly: ""
+        case .gurmukhiPunjabi: "ਪੰਜਾਬੀ ਵਿਆਖਿਆ · SGPC"
+        case .gurmukhiEnglish: "English translation · SGPC"
         }
     }
 }

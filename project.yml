@@ -36,7 +36,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaak
         PRODUCT_NAME: NitVaak
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
-        NITVAAK_HUKAMNAMA_BASE_URL: ""
+        NITVAAK_HUKAMNAMA_BASE_URL: "https://nitvaak-hukamnama.harvicustom.workers.dev"
     info:
       path: Build/NitVaak-Info.plist
       properties:

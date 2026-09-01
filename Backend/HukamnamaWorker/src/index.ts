@@ -52,7 +52,7 @@ function routeDate(pathname: string, now: Date): string | undefined {
   return match?.[1];
 }
 
-function publicRecord(row: VerifiedHukamnamaRow): Record<string, string | number> {
+function publicRecord(row: VerifiedHukamnamaRow): Record<string, string | number | null> {
   return {
     id: `sgpc-${row.date}`,
     status: "verified",
@@ -68,6 +68,8 @@ function publicRecord(row: VerifiedHukamnamaRow): Record<string, string | number
     datasetVersion: row.dataset_version,
     matchMethod: row.match_method,
     verifiedAt: row.verified_at,
+    punjabiExplanation: row.punjabi_explanation,
+    englishTranslation: row.english_translation,
   };
 }
 

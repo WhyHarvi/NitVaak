@@ -81,10 +81,10 @@ struct HomeView: View {
 
             if let resolved = dailyHukamnamaService.current {
                 NavigationLink {
-                    VerseDetailView(verse: GurbaniVerse(shabad: resolved.shabad), title: "Hukamnama Sahib")
+                    VerseDetailView(verse: hukamnamaVerse(resolved), title: "Hukamnama Sahib")
                 } label: {
                     GurbaniCard(
-                        verse: GurbaniVerse(shabad: resolved.shabad),
+                        verse: hukamnamaVerse(resolved),
                         displayLanguage: preferences.displayLanguage,
                         fontOption: preferences.fontOption,
                         isFavorite: isFavorite(resolved.shabad.id),
@@ -107,6 +107,14 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    private func hukamnamaVerse(_ resolved: ResolvedHukamnama) -> GurbaniVerse {
+        GurbaniVerse(
+            shabad: resolved.shabad,
+            punjabiMeaning: resolved.record.punjabiExplanation,
+            englishMeaning: resolved.record.englishTranslation
+        )
     }
 
     @ViewBuilder

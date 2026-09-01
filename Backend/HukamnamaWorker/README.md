@@ -32,10 +32,15 @@ The public routes are:
 
 ## Deployment
 
-Wrangler automatic provisioning creates the D1 database when the Worker is first deployed and writes its ID back to `wrangler.jsonc`. Apply the schema, generate and load the fingerprint index, then deploy:
+The deployed endpoint is:
+
+```text
+https://nitvaak-hukamnama.harvicustom.workers.dev
+```
+
+The provisioned D1 database ID is recorded in `wrangler.jsonc`, making remote preview and maintenance commands reproducible. If the backend is recreated in another Cloudflare account, create or provision a replacement D1 database, update that ID, then apply the schema and load the fingerprint index:
 
 ```bash
-npx wrangler deploy
 npx wrangler d1 migrations apply nitvaak-hukamnama --remote
 npx wrangler d1 execute nitvaak-hukamnama --remote --file seed/shabad-index.sql
 npx wrangler deploy

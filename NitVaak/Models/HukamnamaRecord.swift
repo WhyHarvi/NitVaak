@@ -18,6 +18,8 @@ struct HukamnamaRecord: Codable, Identifiable, Hashable {
     let sourceURL: URL?
     let fetchedAt: Date?
     let datasetVersion: String?
+    let punjabiExplanation: String?
+    let englishTranslation: String?
 
     init(
         id: String,
@@ -29,7 +31,9 @@ struct HukamnamaRecord: Codable, Identifiable, Hashable {
         source: HukamnamaSource,
         sourceURL: URL? = nil,
         fetchedAt: Date? = nil,
-        datasetVersion: String? = nil
+        datasetVersion: String? = nil,
+        punjabiExplanation: String? = nil,
+        englishTranslation: String? = nil
     ) {
         self.id = id
         self.date = date
@@ -41,6 +45,8 @@ struct HukamnamaRecord: Codable, Identifiable, Hashable {
         self.sourceURL = sourceURL
         self.fetchedAt = fetchedAt
         self.datasetVersion = datasetVersion
+        self.punjabiExplanation = punjabiExplanation
+        self.englishTranslation = englishTranslation
     }
 }
 

@@ -37,6 +37,6 @@ final class PreferencesService: ObservableObject {
         storage.colorTheme = colorTheme
         storage.fontOption = fontOption
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
     }
 }
-

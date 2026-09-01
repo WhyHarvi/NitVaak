@@ -70,10 +70,13 @@ private struct APIRecord: Decodable {
     let sourceURL: URL
     let datasetVersion: String
     let verifiedAt: Date
+    let punjabiExplanation: String?
+    let englishTranslation: String?
 
     private enum CodingKeys: String, CodingKey {
         case id, status, date, ang, shabadId, startLineId, endLineId
         case source, sourceURL, datasetVersion, verifiedAt
+        case punjabiExplanation, englishTranslation
     }
 
     init(from decoder: Decoder) throws {
@@ -88,8 +91,13 @@ private struct APIRecord: Decodable {
         source = try values.decode(String.self, forKey: .source)
         sourceURL = try values.decode(URL.self, forKey: .sourceURL)
         datasetVersion = try values.decode(String.self, forKey: .datasetVersion)
+        punjabiExplanation = try values.decodeIfPresent(String.self, forKey: .punjabiExplanation)
+        englishTranslation = try values.decodeIfPresent(String.self, forKey: .englishTranslation)
         let timestamp = try values.decode(String.self, forKey: .verifiedAt)
-        guard let parsed = ISO8601DateFormatter().date(from: timestamp) else {
+        let fractionalFormatter = ISO8601DateFormatter()
+        fractionalFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let standardFormatter = ISO8601DateFormatter()
+        guard let parsed = fractionalFormatter.date(from: timestamp) ?? standardFormatter.date(from: timestamp) else {
             throw RemoteHukamnamaError.invalidResponse
         }
         verifiedAt = parsed
@@ -108,6 +116,8 @@ private struct APIRecord: Decodable {
         guard let resolvedDate = HukamnamaDay.date(from: date) else {
             throw RemoteHukamnamaError.invalidDate
         }
+        let punjabi = try validatedTranslation(punjabiExplanation, language: .punjabi)
+        let english = try validatedTranslation(englishTranslation, language: .english)
         return HukamnamaRecord(
             id: id,
             date: resolvedDate,
@@ -118,7 +128,27 @@ private struct APIRecord: Decodable {
             source: .sgpc,
             sourceURL: sourceURL,
             fetchedAt: verifiedAt,
-            datasetVersion: datasetVersion
+            datasetVersion: datasetVersion,
+            punjabiExplanation: punjabi,
+            englishTranslation: english
         )
+    }
+
+    private enum TranslationLanguage { case punjabi, english }
+
+    private func validatedTranslation(_ value: String?, language: TranslationLanguage) throws -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf8.count <= 100_000 else {
+            throw RemoteHukamnamaError.invalidResponse
+        }
+        let containsExpectedScript = trimmed.unicodeScalars.contains { scalar in
+            switch language {
+            case .punjabi: (0x0A00...0x0A7F).contains(scalar.value)
+            case .english: (0x0041...0x005A).contains(scalar.value) || (0x0061...0x007A).contains(scalar.value)
+            }
+        }
+        guard containsExpectedScript else { throw RemoteHukamnamaError.invalidResponse }
+        return trimmed
     }
 }

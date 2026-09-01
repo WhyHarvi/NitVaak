@@ -107,7 +107,7 @@ The Worker in [Backend/HukamnamaWorker](Backend/HukamnamaWorker) polls SGPC's of
 
 The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. Only a verified same-day record is cached. The dedicated Hukamnama widget reads a separate App Group cache, makes no network request, and never displays yesterday's Hukamnama as today's.
 
-To connect a build, deploy the Worker as described in its README and set `NITVAAK_HUKAMNAMA_BASE_URL` on the NitVaak target to the Worker's HTTPS origin. Leaving it empty is a safe development state: the existing rotating NitVaak card works, while the daily section reports that the service is not configured.
+The project currently points `NITVAAK_HUKAMNAMA_BASE_URL` at the deployed NitVaak Worker. To use another Cloudflare account or a custom domain, replace that HTTPS origin in `project.yml` and regenerate the Xcode project. An empty value remains a safe offline-development state: the rotating NitVaak card works, while the daily section reports that the service is not configured.
 
 ## Tests
 

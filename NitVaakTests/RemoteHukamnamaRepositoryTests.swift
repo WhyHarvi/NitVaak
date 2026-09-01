@@ -18,6 +18,8 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
         XCTAssertEqual(record.startingLineID, "7Q7V")
         XCTAssertEqual(record.endingLineID, "N17H")
         XCTAssertEqual(record.ang, 690)
+        XCTAssertEqual(record.punjabiExplanation, "ਇਹ ਪੰਜਾਬੀ ਵਿਆਖਿਆ ਹੈ।")
+        XCTAssertEqual(record.englishTranslation, "This is the English translation.")
     }
 
     func testDatasetMismatchIsRejected() async {
@@ -62,7 +64,9 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
           "source": "sgpc",
           "sourceURL": "https://sgpc.net/31-aug-2026/",
           "datasetVersion": "\(datasetVersion)",
-          "verifiedAt": "2026-08-31T04:30:00.000Z"
+          "verifiedAt": "2026-08-31T04:30:00.000Z",
+          "punjabiExplanation": "ਇਹ ਪੰਜਾਬੀ ਵਿਆਖਿਆ ਹੈ।",
+          "englishTranslation": "This is the English translation."
         }
         """.utf8)
     }

@@ -10,13 +10,25 @@ struct GurbaniVerse: Identifiable, Hashable {
     let raagOrSection: String?
     let source: String?
 
-    init(shabad: GurbaniShabad) {
+    init(
+        shabad: GurbaniShabad,
+        punjabiMeaning: String? = nil,
+        englishMeaning: String? = nil
+    ) {
         id = shabad.id
         gurmukhi = shabad.lines.map(\.gurmukhi).joined(separator: "\n")
-        punjabiMeaning = nil
-        englishMeaning = nil
+        self.punjabiMeaning = punjabiMeaning
+        self.englishMeaning = englishMeaning
         ang = shabad.ang
         raagOrSection = shabad.section
         source = [shabad.source, shabad.writer].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    func meaning(for displayLanguage: DisplayLanguage) -> String? {
+        switch displayLanguage {
+        case .gurmukhiOnly: nil
+        case .gurmukhiPunjabi: punjabiMeaning
+        case .gurmukhiEnglish: englishMeaning
+        }
     }
 }

@@ -12,11 +12,8 @@ struct VerseDetailView: View {
                     .font(preferences.fontOption.font(.title, weight: .medium))
                     .lineSpacing(9)
 
-                if let punjabi = verse.punjabiMeaning {
-                    meaningSection(title: "Punjabi meaning", text: punjabi)
-                }
-                if let english = verse.englishMeaning {
-                    meaningSection(title: "English meaning", text: english)
+                if let meaning = verse.meaning(for: preferences.displayLanguage) {
+                    meaningSection(title: meaningTitle, text: meaning)
                 }
                 if let source = verse.source {
                     LabeledContent("Source", value: source)
@@ -34,8 +31,18 @@ struct VerseDetailView: View {
     private func meaningSection(title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.headline)
-            Text(text).foregroundStyle(.secondary)
+            Text(text)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .lineSpacing(5)
+        }
+    }
+
+    private var meaningTitle: String {
+        switch preferences.displayLanguage {
+        case .gurmukhiOnly: ""
+        case .gurmukhiPunjabi: "Punjabi explanation"
+        case .gurmukhiEnglish: "English translation"
         }
     }
 }
-

@@ -12,6 +12,7 @@
     {
       "binding": "DB",
       "database_name": "nitvaak-hukamnama",
+      "database_id": "99e8f75a-262c-43a9-b7e8-6e49aa1314a2",
       "migrations_dir": "migrations"
     }
   ],

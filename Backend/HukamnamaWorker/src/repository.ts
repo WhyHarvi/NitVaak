@@ -26,6 +26,8 @@ export interface VerifiedHukamnamaRow {
   dataset_version: string;
   match_method: "strict" | "relaxed";
   verified_at: string;
+  punjabi_explanation: string | null;
+  english_translation: string | null;
 }
 
 export class MatchError extends Error {}
@@ -70,6 +72,8 @@ export async function matchMukhwak(
     dataset_version: datasetVersion,
     match_method: selected.method,
     verified_at: new Date().toISOString(),
+    punjabi_explanation: mukhwak.punjabiExplanation ?? null,
+    english_translation: mukhwak.englishTranslation ?? null,
   };
 }
 
@@ -77,7 +81,7 @@ export async function findHukamnama(db: D1Database, date: string): Promise<Verif
   return db.prepare(
     `SELECT date, ang, shabad_id, start_line_id, end_line_id, source, source_url,
             source_post_id, source_published_at, source_digest, dataset_version,
-            match_method, verified_at
+            match_method, verified_at, punjabi_explanation, english_translation
        FROM hukamnamas WHERE date = ?1`
   ).bind(date).first<VerifiedHukamnamaRow>();
 }
@@ -87,8 +91,8 @@ export async function saveHukamnama(db: D1Database, row: VerifiedHukamnamaRow): 
     `INSERT INTO hukamnamas
       (date, ang, shabad_id, start_line_id, end_line_id, source, source_url,
        source_post_id, source_published_at, source_digest, dataset_version,
-       match_method, verified_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+       match_method, verified_at, punjabi_explanation, english_translation)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
      ON CONFLICT(date) DO UPDATE SET
        ang = excluded.ang,
        shabad_id = excluded.shabad_id,
@@ -100,11 +104,14 @@ export async function saveHukamnama(db: D1Database, row: VerifiedHukamnamaRow): 
        source_digest = excluded.source_digest,
        dataset_version = excluded.dataset_version,
        match_method = excluded.match_method,
-       verified_at = excluded.verified_at`
+       verified_at = excluded.verified_at,
+       punjabi_explanation = excluded.punjabi_explanation,
+       english_translation = excluded.english_translation`
   ).bind(
     row.date, row.ang, row.shabad_id, row.start_line_id, row.end_line_id,
     row.source, row.source_url, row.source_post_id, row.source_published_at,
     row.source_digest, row.dataset_version, row.match_method, row.verified_at,
+    row.punjabi_explanation, row.english_translation,
   ).run();
   if (!result.success) throw new Error("D1 rejected the verified Hukamnama record.");
 }

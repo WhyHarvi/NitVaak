@@ -88,7 +88,9 @@ final class DailyHukamnamaService: ObservableObject {
                 ang: resolved.record.ang,
                 sourceLabel: "Today’s Hukamnama · SGPC"
             ),
-            sourceURL: sourceURL
+            sourceURL: sourceURL,
+            punjabiExplanation: resolved.record.punjabiExplanation,
+            englishTranslation: resolved.record.englishTranslation
         )
         do {
             try widgetCache.write(payload)

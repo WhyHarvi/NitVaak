@@ -11,7 +11,8 @@ export interface IngestionResult {
 
 export async function ingestToday(env: Env, scheduledTime: Date): Promise<IngestionResult> {
   const targetDate = dateInAmritsar(scheduledTime);
-  if (await findHukamnama(env.DB, targetDate)) {
+  const existing = await findHukamnama(env.DB, targetDate);
+  if (existing?.punjabi_explanation && existing.english_translation) {
     const result = { status: "already-verified", date: targetDate, reason: "A verified record already exists." } as const;
     await recordAttempt(env.DB, targetDate, result.status, result.reason);
     return result;

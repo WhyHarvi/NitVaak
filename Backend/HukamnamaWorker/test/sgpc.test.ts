@@ -10,7 +10,7 @@ describe("SGPC parser", () => {
       link: "https://sgpc.net/31-aug-2026/",
       title: { rendered: "31-Aug-2026" },
       content: {
-        rendered: "<p>ਧਨਾਸਰੀ<br />ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥<br />ਹਰਿ ਜੀਉ ਕ੍ਰਿਪਾ ਕਰੇ ਤਾ ਨਾਮੁ ਧਿਆਈਐ ਜੀਉ ॥<br />ਸੋਮਵਾਰ (ਅੰਗ: ੬੯੦)</p><p>ਪੰਜਾਬੀ ਵਿਆਖਿਆ</p>",
+        rendered: "<p>ਧਨਾਸਰੀ<br />ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥<br />ਹਰਿ ਜੀਉ ਕ੍ਰਿਪਾ ਕਰੇ ਤਾ ਨਾਮੁ ਧਿਆਈਐ ਜੀਉ ॥<br />ਸੋਮਵਾਰ (ਅੰਗ: ੬੯੦)</p><p>ਪੰਜਾਬੀ ਵਿਆਖਿਆ: ਇਹ ਪਰਖ ਲਈ ਅਧਿਕਾਰਤ ਵਿਆਖਿਆ ਦਾ ਨਮੂਨਾ ਹੈ ਜਿਸ ਵਿੱਚ ਕਾਫ਼ੀ ਗੁਰਮੁਖੀ ਅੱਖਰ ਹਨ।</p><p>English Translation:</p><p>This is an official translation fixture with enough English text for validation.</p><p>Monday (Ang: 690)</p>",
         protected: false,
       },
     }]);
@@ -19,6 +19,9 @@ describe("SGPC parser", () => {
     expect(parsed.ang).toBe(690);
     expect(parsed.gurmukhi).toBe("ਧਨਾਸਰੀ\nੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥\nਹਰਿ ਜੀਉ ਕ੍ਰਿਪਾ ਕਰੇ ਤਾ ਨਾਮੁ ਧਿਆਈਐ ਜੀਉ ॥");
     expect(parsed.gurmukhi).not.toContain("ਵਿਆਖਿਆ");
+    expect(parsed.punjabiExplanation).toContain("ਅਧਿਕਾਰਤ ਵਿਆਖਿਆ");
+    expect(parsed.englishTranslation).toContain("official translation fixture");
+    expect(parsed.englishTranslation).not.toContain("Ang: 690");
   });
 
   it("rejects content without an Ang marker", () => {

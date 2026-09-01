@@ -5,6 +5,8 @@ export interface SGPCMukhwak {
   sourcePostID: number;
   sourcePublishedAt: string;
   gurmukhi: string;
+  punjabiExplanation?: string;
+  englishTranslation?: string;
 }
 
 interface WordPressPost {
@@ -79,7 +81,9 @@ export function parsePosts(value: unknown): WordPressPost[] {
 export function parseMukhwak(post: WordPressPost): SGPCMukhwak {
   if (post.content.protected) throw new SGPCSourceError("SGPC post content is protected.");
   const date = parseTitleDate(post.title.rendered);
-  const paragraph = firstParagraphText(post.content.rendered);
+  const paragraphs = paragraphTexts(post.content.rendered);
+  const paragraph = paragraphs[0];
+  if (!paragraph) throw new SGPCSourceError("SGPC post has no first paragraph.");
   const angMatch = paragraph.match(/\(\s*ਅੰਗ\s*:\s*([੦-੯]+)\s*\)/u);
   if (!angMatch?.[1]) throw new SGPCSourceError("The official paragraph has no Gurmukhi Ang marker.");
   const ang = Number(Array.from(angMatch[1], digit => gurmukhiDigits[digit] ?? "").join(""));
@@ -101,6 +105,8 @@ export function parseMukhwak(post: WordPressPost): SGPCMukhwak {
     sourcePostID: post.id,
     sourcePublishedAt: post.date,
     gurmukhi,
+    punjabiExplanation: extractPunjabiExplanation(paragraphs),
+    englishTranslation: extractEnglishTranslation(paragraphs),
   };
 }
 
@@ -160,14 +166,48 @@ function parseTitleDate(title: string): string {
   return `${year.toString().padStart(4, "0")}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")}`;
 }
 
-function firstParagraphText(html: string): string {
-  const match = html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/iu);
-  if (!match?.[1]) throw new SGPCSourceError("SGPC post has no first paragraph.");
-  return decodeHTMLEntities(
-    match[1]
+function paragraphTexts(html: string): string[] {
+  return Array.from(html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/giu), match => decodeHTMLEntities(
+    match[1]!
       .replace(/<br\s*\/?>/giu, "\n")
       .replace(/<[^>]+>/gu, "")
-  ).replace(/\r\n?/gu, "\n").trim();
+  ).replace(/\r\n?/gu, "\n").trim()).filter(Boolean);
+}
+
+function extractPunjabiExplanation(paragraphs: string[]): string | undefined {
+  const start = paragraphs.findIndex(paragraph => /^ਪੰਜਾਬੀ\s+ਵਿਆਖਿਆ\s*:/u.test(paragraph));
+  if (start < 0) return undefined;
+  const englishStart = paragraphs.findIndex((paragraph, index) =>
+    index > start && /^English\s+Translation\s*:/iu.test(paragraph)
+  );
+  const end = englishStart < 0 ? paragraphs.length : englishStart;
+  const text = paragraphs
+    .slice(start, end)
+    .map((paragraph, index) => index === 0 ? paragraph.replace(/^ਪੰਜਾਬੀ\s+ਵਿਆਖਿਆ\s*:\s*/u, "") : paragraph)
+    .filter(paragraph => !isDatedFooter(paragraph))
+    .join("\n\n")
+    .trim();
+  return validPunjabiExplanation(text) ? text : undefined;
+}
+
+function extractEnglishTranslation(paragraphs: string[]): string | undefined {
+  const start = paragraphs.findIndex(paragraph => /^English\s+Translation\s*:/iu.test(paragraph));
+  if (start < 0) return undefined;
+  const text = paragraphs
+    .slice(start)
+    .map((paragraph, index) => index === 0 ? paragraph.replace(/^English\s+Translation\s*:\s*/iu, "") : paragraph)
+    .filter(paragraph => !isDatedFooter(paragraph))
+    .join("\n\n")
+    .trim();
+  return text.length >= 20 && /[A-Za-z]/u.test(text) ? text : undefined;
+}
+
+function validPunjabiExplanation(text: string): boolean {
+  return Array.from(text).length >= 20 && /[\u0A00-\u0A7F]/u.test(text);
+}
+
+function isDatedFooter(paragraph: string): boolean {
+  return /\(\s*(?:Ang|ਅੰਗ)\s*:/iu.test(paragraph);
 }
 
 function decodeHTMLEntities(text: string): string {

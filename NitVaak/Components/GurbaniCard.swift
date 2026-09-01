@@ -31,6 +31,7 @@ struct GurbaniCard: View {
                 Text(meaning)
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                    .lineLimit(6)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -66,11 +67,7 @@ struct GurbaniCard: View {
     }
 
     private var displayedMeaning: String? {
-        switch displayLanguage {
-        case .gurmukhiOnly: nil
-        case .gurmukhiPunjabi: verse.punjabiMeaning
-        case .gurmukhiEnglish: verse.englishMeaning
-        }
+        verse.meaning(for: displayLanguage)
     }
 
     private var metadataLine: Text? {

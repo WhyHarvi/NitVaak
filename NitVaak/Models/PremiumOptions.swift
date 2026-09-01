@@ -1,8 +1,19 @@
 import SwiftUI
+import UIKit
 
-/// Widget background/accent theme. `.classic` is free; every other case is a premium
-/// unlock gated behind `StoreService.isPremium`. Applies to widgets only — the main
-/// app keeps its own fixed `NitVaakTheme`.
+extension Color {
+    init(light: Color, dark: Color) {
+        self = Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        })
+    }
+}
+
+/// Widget background/accent theme. `.classic` is free and follows the system
+/// light/dark appearance; every other case is a premium unlock gated behind
+/// `StoreService.isPremium` and is a deliberately fixed look regardless of system
+/// appearance — that fixed styling is the point of choosing one. Applies to widgets
+/// only — the main app keeps its own fixed `NitVaakTheme`.
 enum WidgetColorTheme: String, Codable, CaseIterable, Identifiable {
     case classic
     case midnight
@@ -26,11 +37,26 @@ enum WidgetColorTheme: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .classic:
             WidgetThemePalette(
-                background: Color(red: 0.91, green: 0.86, blue: 0.78),
-                accent: Color(red: 0.69, green: 0.55, blue: 0.43),
-                symbol: Color(red: 0.31, green: 0.38, blue: 0.24),
-                primaryText: Color(red: 0.16, green: 0.16, blue: 0.14),
-                secondaryText: Color(red: 0.16, green: 0.16, blue: 0.14).opacity(0.6)
+                background: Color(
+                    light: Color(red: 0.91, green: 0.86, blue: 0.78),
+                    dark: Color(red: 0.12, green: 0.13, blue: 0.12)
+                ),
+                accent: Color(
+                    light: Color(red: 0.69, green: 0.55, blue: 0.43),
+                    dark: Color(red: 0.64, green: 0.53, blue: 0.41)
+                ),
+                symbol: Color(
+                    light: Color(red: 0.31, green: 0.38, blue: 0.24),
+                    dark: Color(red: 0.64, green: 0.72, blue: 0.56)
+                ),
+                primaryText: Color(
+                    light: Color(red: 0.16, green: 0.16, blue: 0.14),
+                    dark: Color(red: 0.93, green: 0.93, blue: 0.90)
+                ),
+                secondaryText: Color(
+                    light: Color(red: 0.16, green: 0.16, blue: 0.14).opacity(0.6),
+                    dark: Color(red: 0.93, green: 0.93, blue: 0.90).opacity(0.6)
+                )
             )
         case .midnight:
             WidgetThemePalette(

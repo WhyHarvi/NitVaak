@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 enum NitVaakTheme {
     static let sage = Color(red: 0.55, green: 0.62, blue: 0.51)
@@ -15,13 +14,5 @@ enum NitVaakTheme {
     /// Card surface using the system's elevated grouped-content color, so it reads
     /// correctly in both appearances without a hand-maintained dark palette.
     static let cardSurface = Color(.secondarySystemGroupedBackground)
-}
-
-extension Color {
-    init(light: Color, dark: Color) {
-        self = Color(UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
-        })
-    }
 }
 
