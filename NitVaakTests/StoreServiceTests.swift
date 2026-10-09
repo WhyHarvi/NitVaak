@@ -20,6 +20,7 @@ final class StoreServiceTests: XCTestCase {
 
     func testPurchasingPremiumSubscriptionUnlocksEntitlement() async throws {
         let storage = SharedStorage(suiteName: "StoreServiceTests")
+        storage.widgetDesign = .standard
         let store = StoreService(storage: storage)
 
         try await waitUntil(message: "product should load from the local StoreKit configuration") {
@@ -33,10 +34,10 @@ final class StoreServiceTests: XCTestCase {
             store.isPremium
         }
         XCTAssertTrue(storage.isPremium, "StoreService should mirror the entitlement into SharedStorage for the widget to read")
-        XCTAssertEqual(storage.effectiveColorTheme, .classic, "user hasn't picked a premium theme yet, so classic should still be effective")
+        XCTAssertEqual(storage.effectiveWidgetDesign, .standard, "user hasn't picked a premium design yet, so the standard design should still be effective")
 
-        storage.colorTheme = .midnight
-        XCTAssertEqual(storage.effectiveColorTheme, .midnight, "once premium, the chosen theme should take effect")
+        storage.widgetDesign = WidgetDesignPreset.midnight.design
+        XCTAssertEqual(storage.effectiveWidgetDesign, WidgetDesignPreset.midnight.design, "once premium, the chosen design should take effect")
     }
 
     private func waitUntil(timeout: TimeInterval = 5, message: String, _ condition: () -> Bool) async throws {

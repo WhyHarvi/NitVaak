@@ -9,9 +9,7 @@ struct HukamnamaEntry: TimelineEntry {
     let isVerifiedForToday: Bool
     let displayLanguage: DisplayLanguage
     let meaning: String?
-    let colorTheme: WidgetColorTheme
-    let fontOption: GurbaniFontOption
-    let frameStyle: WidgetFrameStyle
+    let design: WidgetDesign
 }
 
 struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
@@ -22,14 +20,14 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
     private let storage = SharedStorage.shared
 
     func placeholder(in context: Context) -> HukamnamaEntry {
-        fallbackEntry(at: .now)
+        fallbackEntry(at: .now, design: storage.effectiveWidgetDesign)
     }
 
     func snapshot(
         for configuration: HukamnamaConfigurationIntent,
         in context: Context
     ) async -> HukamnamaEntry {
-        entry(at: .now, appearance: configuration.appearance(using: storage))
+        entry(at: .now, design: configuration.design.resolved(using: storage))
     }
 
     func timeline(
@@ -38,22 +36,14 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
     ) async -> Timeline<HukamnamaEntry> {
         let now = Date()
         return Timeline(
-            entries: [entry(at: now, appearance: configuration.appearance(using: storage))],
+            entries: [entry(at: now, design: configuration.design.resolved(using: storage))],
             policy: .after(HukamnamaDay.nextBoundary(after: now))
         )
     }
 
-    private func entry(
-        at date: Date,
-        appearance: WidgetAppearance? = nil
-    ) -> HukamnamaEntry {
-        let resolved = appearance ?? WidgetAppearance(
-            colorTheme: storage.effectiveColorTheme,
-            fontOption: storage.effectiveFontOption,
-            frameStyle: storage.effectiveFrameStyle
-        )
+    private func entry(at date: Date, design: WidgetDesign) -> HukamnamaEntry {
         guard let payload = try? cache.read() else {
-            return fallbackEntry(at: date, appearance: resolved)
+            return fallbackEntry(at: date, design: design)
         }
         return HukamnamaEntry(
             date: date,
@@ -62,22 +52,12 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
             isVerifiedForToday: payload.dateKey == HukamnamaDay.key(for: date),
             displayLanguage: storage.displayLanguage,
             meaning: meaning(from: payload, language: storage.displayLanguage),
-            colorTheme: resolved.colorTheme,
-            fontOption: resolved.fontOption,
-            frameStyle: resolved.frameStyle
+            design: design
         )
     }
 
-    private func fallbackEntry(
-        at date: Date,
-        appearance: WidgetAppearance? = nil
-    ) -> HukamnamaEntry {
-        let resolved = appearance ?? WidgetAppearance(
-            colorTheme: storage.effectiveColorTheme,
-            fontOption: storage.effectiveFontOption,
-            frameStyle: storage.effectiveFrameStyle
-        )
-        return HukamnamaEntry(
+    private func fallbackEntry(at date: Date, design: WidgetDesign) -> HukamnamaEntry {
+        HukamnamaEntry(
             date: date,
             content: WidgetGurbaniPayload(
                 id: "hukamnama-unavailable",
@@ -89,9 +69,7 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
             isVerifiedForToday: false,
             displayLanguage: .gurmukhiOnly,
             meaning: nil,
-            colorTheme: resolved.colorTheme,
-            fontOption: resolved.fontOption,
-            frameStyle: resolved.frameStyle
+            design: design
         )
     }
 
@@ -108,72 +86,26 @@ struct HukamnamaWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: HukamnamaEntry
 
-    private var palette: WidgetThemePalette { entry.colorTheme.palette }
-
     var body: some View {
         Group {
             switch family {
             case .systemLarge:
-                framed { largeWidget }
+                face(.large, text: entry.content.largeGurmukhi ?? entry.content.gurmukhi)
             default:
-                framed { mediumWidget }
+                face(.medium, text: entry.content.gurmukhi)
             }
         }
         .widgetURL(entry.sourceURL)
     }
 
-    private func framed<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        WidgetFrame(style: entry.frameStyle, palette: palette, content: content)
-    }
-
-    private var mediumWidget: some View {
-        VStack(alignment: .center, spacing: 8) {
-            signature
-            completeText(
-                entry.content.gurmukhi,
-                styles: [.title2, .title3, .body, .callout, .footnote, .caption]
-            )
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private var largeWidget: some View {
-        VStack(alignment: .center, spacing: 12) {
-            signature
-            completeText(
-                entry.content.largeGurmukhi ?? entry.content.gurmukhi,
-                styles: [.title2, .title3, .body, .callout, .footnote, .caption]
-            )
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private var signature: some View {
-        Text("ੴ")
-            .font(entry.fontOption.font(.caption2, weight: .semibold))
-            .foregroundStyle(palette.symbol)
-            .widgetAccentable()
-    }
-
-    private func completeText(_ text: String, styles: [Font.TextStyle]) -> some View {
-        ViewThatFits(in: .vertical) {
-            if styles.contains(.title2) { fittedText(text, style: .title2) }
-            if styles.contains(.title3) { fittedText(text, style: .title3) }
-            if styles.contains(.body) { fittedText(text, style: .body) }
-            if styles.contains(.callout) { fittedText(text, style: .callout) }
-            if styles.contains(.footnote) { fittedText(text, style: .footnote) }
-            fittedText(text, style: .caption)
-        }
-    }
-
-    private func fittedText(_ text: String, style: Font.TextStyle) -> some View {
-        Text(text)
-            .font(entry.fontOption.font(style, weight: .medium))
-            .foregroundStyle(palette.primaryText)
-            .lineSpacing(3)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .center)
+    private func face(_ size: WidgetFaceSize, text: String) -> some View {
+        WidgetVerseFace(
+            design: entry.design,
+            size: size,
+            gurmukhi: text,
+            reference: entry.content.ang.map { "Ang \($0)" },
+            eyebrow: entry.sourceURL == nil ? nil : (entry.isVerifiedForToday ? "Today’s Hukamnama" : "Hukamnama Sahib")
+        )
     }
 }
 
@@ -187,7 +119,7 @@ struct HukamnamaWidget: Widget {
             provider: HukamnamaTimelineProvider()
         ) { entry in
             HukamnamaWidgetView(entry: entry)
-                .containerBackground(for: .widget) { entry.colorTheme.palette.background }
+                .containerBackground(for: .widget) { WidgetBackground(design: entry.design) }
         }
         .configurationDisplayName("Today’s Hukamnama")
         .description("The verified daily Hukamnama Sahib, matched to NitVaak’s local Gurbani corpus.")

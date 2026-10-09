@@ -9,9 +9,11 @@ final class SharedStorage {
         static let contentMode = "contentMode"
         static let favoriteSourceIDs = "favoriteSourceIDs"
         static let isPremium = "isPremiumEntitlement"
-        static let colorTheme = "widgetColorTheme"
-        static let fontOption = "gurbaniFontOption"
-        static let frameStyle = "widgetFrameStyle"
+        static let widgetDesign = "widgetDesign"
+        // Written by builds before Widget Studio; read only to migrate.
+        static let legacyColorTheme = "widgetColorTheme"
+        static let legacyFontOption = "gurbaniFontOption"
+        static let legacyFrameStyle = "widgetFrameStyle"
     }
 
     private let defaults: UserDefaults?
@@ -47,27 +49,27 @@ final class SharedStorage {
         set { defaults?.set(newValue, forKey: Key.isPremium) }
     }
 
-    var colorTheme: WidgetColorTheme {
-        get { value(for: Key.colorTheme, default: .classic) }
-        set { set(newValue, for: Key.colorTheme) }
+    /// The app-wide widget design edited in Widget Studio. Until one is saved,
+    /// it is built from the separate theme/font/frame keys earlier builds wrote.
+    var widgetDesign: WidgetDesign {
+        get {
+            if let data = defaults?.data(forKey: Key.widgetDesign),
+               let design = try? JSONDecoder().decode(WidgetDesign.self, from: data) {
+                return design
+            }
+            return WidgetDesign(
+                colorTheme: value(for: Key.legacyColorTheme, default: .classic),
+                fontOption: value(for: Key.legacyFontOption, default: .system),
+                frameStyle: value(for: Key.legacyFrameStyle, default: .plain)
+            )
+        }
+        set { defaults?.set(try? JSONEncoder().encode(newValue), forKey: Key.widgetDesign) }
     }
 
-    var fontOption: GurbaniFontOption {
-        get { value(for: Key.fontOption, default: .system) }
-        set { set(newValue, for: Key.fontOption) }
-    }
-
-    var frameStyle: WidgetFrameStyle {
-        get { value(for: Key.frameStyle, default: .plain) }
-        set { set(newValue, for: Key.frameStyle) }
-    }
-
-    /// The theme/font/frame that should actually render, falling back to the
-    /// free defaults if the cached entitlement has lapsed since the user last
-    /// picked one.
-    var effectiveColorTheme: WidgetColorTheme { isPremium ? colorTheme : .classic }
-    var effectiveFontOption: GurbaniFontOption { isPremium ? fontOption : .system }
-    var effectiveFrameStyle: WidgetFrameStyle { isPremium ? frameStyle : .plain }
+    /// The design that should actually render, with premium parts falling back
+    /// to the free defaults if the cached entitlement has lapsed since the user
+    /// last picked them.
+    var effectiveWidgetDesign: WidgetDesign { widgetDesign.available(isPremium: isPremium) }
 
     private func value<T: RawRepresentable>(for key: String, default fallback: T) -> T where T.RawValue == String {
         guard let rawValue = defaults?.string(forKey: key), let value = T(rawValue: rawValue) else {

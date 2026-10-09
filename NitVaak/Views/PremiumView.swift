@@ -1,9 +1,8 @@
 import StoreKit
 import SwiftUI
 
-/// Paywall screen presenting the NitVaak Premium subscription. Not yet reachable
-/// from Settings — SettingsView will present this once the color theme / font
-/// pickers it gates are wired in.
+/// Paywall screen presenting the NitVaak Premium subscription, opened from
+/// Settings and from locked designs in Widget Studio.
 struct PremiumView: View {
     @EnvironmentObject private var store: StoreService
     @Environment(\.dismiss) private var dismiss
@@ -16,13 +15,18 @@ struct PremiumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     benefitRow(
                         icon: "paintpalette",
-                        title: "Widget color themes",
-                        detail: "Midnight, Ivory & Gold, and Dusk Rose for your Home and Lock Screen widgets."
+                        title: "Every widget design",
+                        detail: "Darbar, Amrit Vela, Midnight, Ivory & Gold and more, applied to all your widgets in one tap."
                     )
                     benefitRow(
                         icon: "textformat",
                         title: "Gurbani typefaces",
-                        detail: "Baloo Paaji and Mukta Mahee, in addition to the default serif."
+                        detail: "Tiro Gurmukhi, Baloo Paaji and Mukta Mahee, for your widgets and for reading in the app."
+                    )
+                    benefitRow(
+                        icon: "square.dashed",
+                        title: "Ornamental frames",
+                        detail: "Framed, Illuminated and Manuscript borders, drawn to fit each widget."
                     )
                     benefitRow(
                         icon: "heart",

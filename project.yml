@@ -56,6 +56,8 @@ targets:
         UIAppFonts:
           - BalooPaaji2-Variable.ttf
           - MuktaMahee-Medium.ttf
+          - NotoSerifGurmukhi-Variable.ttf
+          - TiroGurmukhi-Regular.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.harvi.NitVaak
             CFBundleURLSchemes:
@@ -97,6 +99,8 @@ targets:
         UIAppFonts:
           - BalooPaaji2-Variable.ttf
           - MuktaMahee-Medium.ttf
+          - NotoSerifGurmukhi-Variable.ttf
+          - TiroGurmukhi-Regular.ttf
     entitlements:
       path: NitVaakWidget/NitVaakWidget.entitlements
       properties:

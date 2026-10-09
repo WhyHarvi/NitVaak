@@ -6,8 +6,12 @@ struct HomeView: View {
     @EnvironmentObject private var gurbaniService: GurbaniService
     @EnvironmentObject private var dailyHukamnamaService: DailyHukamnamaService
     @EnvironmentObject private var preferences: PreferencesService
+    @EnvironmentObject private var store: StoreService
+    @EnvironmentObject private var router: AppRouter
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var favorites: [FavoriteVerse]
     @State private var now = Date()
+    @State private var installedWidgets: InstalledWidgets?
 
     var body: some View {
         ScrollView {
@@ -15,6 +19,9 @@ struct HomeView: View {
                 homeHeader
                 hukamnamaSection
                 moreGurbaniSection
+                if installedWidgets?.total == 0 {
+                    widgetPromo
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
@@ -24,6 +31,41 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task(id: refreshKey) {
             await keepHomeContentInSync()
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            installedWidgets = await InstalledWidgets.load()
+        }
+    }
+
+    /// Shown only while no NitVaak widget is installed.
+    private var widgetPromo: some View {
+        HStack(alignment: .center, spacing: 16) {
+            WidgetDesignSwatch(design: preferences.design.available(isPremium: store.isPremium), side: 58)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Keep Gurbani on your Home Screen")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.ink)
+                Text("Add a NitVaak widget in about 20 seconds.")
+                    .font(.caption)
+                    .foregroundStyle(NitVaakTheme.secondaryInk)
+                Button {
+                    router.openWidgetGuide()
+                } label: {
+                    Label("Show me how", systemImage: "arrow.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(NitVaakTheme.moss)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .background(NitVaakTheme.cardSurface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(NitVaakTheme.hairline, lineWidth: 0.75)
         }
     }
 

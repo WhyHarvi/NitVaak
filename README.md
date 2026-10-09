@@ -25,10 +25,11 @@ NitVaak is a local-first iOS app for reading verified Gurbani and keeping select
 
 - **Daily Hukamnama** — the verified Hukamnama Sahib from Sri Harmandir Sahib, fingerprint-matched against the pinned Shabad OS corpus, with SGPC's Punjabi explanation and English translation.
 - **Rotating Gurbani** — a deterministic rotation of Shabad OS verses on an hourly, three-hour, or daily schedule, plus a short-verse feed for quick reading.
-- **Home Screen & Lock Screen widgets** — small and medium Home Screen widgets, and inline/rectangular Lock Screen widgets, all reading from a local App Group cache with no network dependency.
+- **Home Screen & Lock Screen widgets** — small, medium, and large Home Screen widgets, and inline/rectangular Lock Screen widgets, all reading from a local App Group cache with no network dependency.
 - **Hukamnama history** — browse previously verified daily Hukamnamas by month.
 - **Favorites** — save verses for quick return, shared with the widgets.
-- **Customization** — widget color themes, frame styles, and Gurbani typefaces, with a Premium tier for the full set.
+- **Widget Studio** — a Widgets tab with a live preview and one-tap designs that restyle every widget at once: 10 color themes, 5 Gurmukhi typefaces, 5 frames, and layout options. Free designs ship alongside a Premium tier for the full set; locked designs can be previewed before unlocking.
+- **Widget guide** — an in-app guide to adding Home Screen and Lock Screen widgets, giving one widget its own look, and fixing common issues.
 - **Offline-first** — the full Shabad OS corpus ships as a read-only, integrity-checked SQLite database; no account required.
 
 ## Stack
@@ -84,9 +85,21 @@ The entitlements are already declared in `project.yml`, but Apple signing must a
 2. Choose an iPhone simulator and run the **NitVaak** scheme once.
 3. Return to the Home Screen, long-press, choose **Edit → Add Widget**, and search for NitVaak.
 4. Add a small or medium Home Screen widget, or customize the Lock Screen to add the inline or rectangular widget.
-5. Long-press an added widget and choose **Edit Widget** to override its rotation frequency.
+5. Open the **Widgets** tab and tap a design: every widget whose Design is **My Studio Design** (the default) restyles within seconds.
+6. Long-press an added widget and choose **Edit Widget** to pin it to its own design or override its rotation frequency.
 
 WidgetKit controls the exact refresh time. NitVaak provides deterministic future timeline entries at hourly, three-hour, or daily boundaries.
+
+Deep links open the Studio directly: `nitvaak://widgets` and `nitvaak://widgets/guide`.
+
+### Gurmukhi typefaces
+
+Widgets and the app share the same views (`Shared/WidgetFaceViews.swift`), so Widget Studio's preview matches the widget. The bundled OFL fonts in `NitVaak/Resources/Fonts` have had their vertical metrics normalized so every typeface fits widgets with the same line rhythm; glyphs are unchanged. After adding or updating a font, list it in `UIAppFonts` for both targets in `project.yml` and re-run:
+
+```bash
+python3 -m pip install fonttools
+Scripts/normalize-gurmukhi-font-metrics.py
+```
 
 ## Gurbani Data
 

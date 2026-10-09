@@ -1,98 +1,33 @@
 import AppIntents
 
-enum WidgetThemeChoice: String, AppEnum {
-    case useAppSetting, classic, midnight, ivoryGold, duskRose
+/// Per-widget design, chosen in Edit Widget. `.studio` follows the app-wide
+/// design from Widget Studio; every other case pins one `WidgetDesignPreset`
+/// (raw values must match). Display strings are literals because App Intents
+/// metadata is extracted at build time.
+enum WidgetDesignChoice: String, AppEnum {
+    case studio, classic, paper, quiet, darbar, amritVela, midnight, ivoryGold, kesri, neela, sarovar, duskRose
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Theme")
-    static var caseDisplayRepresentations: [WidgetThemeChoice: DisplayRepresentation] = [
-        .useAppSetting: "Use App Setting",
+    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Design")
+    static var caseDisplayRepresentations: [WidgetDesignChoice: DisplayRepresentation] = [
+        .studio: "My Studio Design",
         .classic: "Classic",
+        .paper: "Paper",
+        .quiet: "Quiet",
+        .darbar: "Darbar · Premium",
+        .amritVela: "Amrit Vela · Premium",
         .midnight: "Midnight · Premium",
         .ivoryGold: "Ivory & Gold · Premium",
+        .kesri: "Kesri · Premium",
+        .neela: "Neela · Premium",
+        .sarovar: "Sarovar · Premium",
         .duskRose: "Dusk Rose · Premium"
     ]
 
-    func resolved(using storage: SharedStorage) -> WidgetColorTheme {
-        let requested: WidgetColorTheme
-        switch self {
-        case .useAppSetting: return storage.effectiveColorTheme
-        case .classic: requested = .classic
-        case .midnight: requested = .midnight
-        case .ivoryGold: requested = .ivoryGold
-        case .duskRose: requested = .duskRose
-        }
-        return requested.isPremium && !storage.isPremium ? .classic : requested
-    }
-}
+    var preset: WidgetDesignPreset? { WidgetDesignPreset(rawValue: rawValue) }
 
-enum WidgetFontChoice: String, AppEnum {
-    case useAppSetting, system, balooPaaji2, muktaMahee
-
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Gurbani Font")
-    static var caseDisplayRepresentations: [WidgetFontChoice: DisplayRepresentation] = [
-        .useAppSetting: "Use App Setting",
-        .system: "System Serif",
-        .balooPaaji2: "Baloo Paaji · Premium",
-        .muktaMahee: "Mukta Mahee · Premium"
-    ]
-
-    func resolved(using storage: SharedStorage) -> GurbaniFontOption {
-        let requested: GurbaniFontOption
-        switch self {
-        case .useAppSetting: return storage.effectiveFontOption
-        case .system: requested = .system
-        case .balooPaaji2: requested = .balooPaaji2
-        case .muktaMahee: requested = .muktaMahee
-        }
-        return requested.isPremium && !storage.isPremium ? .system : requested
-    }
-}
-
-enum WidgetFrameChoice: String, AppEnum {
-    case useAppSetting, plain, framed, illuminated
-
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Widget Theme")
-    static var caseDisplayRepresentations: [WidgetFrameChoice: DisplayRepresentation] = [
-        .useAppSetting: "Use App Setting",
-        .plain: "Plain",
-        .framed: "Framed · Premium",
-        .illuminated: "Illuminated · Premium"
-    ]
-
-    func resolved(using storage: SharedStorage) -> WidgetFrameStyle {
-        let requested: WidgetFrameStyle
-        switch self {
-        case .useAppSetting: return storage.effectiveFrameStyle
-        case .plain: requested = .plain
-        case .framed: requested = .framed
-        case .illuminated: requested = .illuminated
-        }
-        return requested.isPremium && !storage.isPremium ? .plain : requested
-    }
-}
-
-/// The resolved color, typeface, and frame for a single widget instance —
-/// each may come from that widget's own configuration or fall back to the
-/// app-wide setting, per `AppearanceWidgetConfiguration.appearance(using:)`.
-struct WidgetAppearance {
-    let colorTheme: WidgetColorTheme
-    let fontOption: GurbaniFontOption
-    let frameStyle: WidgetFrameStyle
-}
-
-protocol AppearanceWidgetConfiguration {
-    var theme: WidgetThemeChoice { get }
-    var font: WidgetFontChoice { get }
-    var frame: WidgetFrameChoice { get }
-}
-
-extension AppearanceWidgetConfiguration {
-    func appearance(using storage: SharedStorage) -> WidgetAppearance {
-        WidgetAppearance(
-            colorTheme: theme.resolved(using: storage),
-            fontOption: font.resolved(using: storage),
-            frameStyle: frame.resolved(using: storage)
-        )
+    func resolved(using storage: SharedStorage) -> WidgetDesign {
+        guard let preset else { return storage.effectiveWidgetDesign }
+        return preset.design.available(isPremium: storage.isPremium)
     }
 }
 
@@ -117,52 +52,40 @@ enum WidgetFrequency: String, AppEnum {
     }
 }
 
-struct NitVaakConfigurationIntent: WidgetConfigurationIntent, AppearanceWidgetConfiguration {
+struct NitVaakConfigurationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "NitVaak Settings"
     static var description = IntentDescription("Customize this NitVaak widget.")
 
     @Parameter(title: "Rotation", default: .useAppSetting)
     var frequency: WidgetFrequency
-    @Parameter(title: "Theme", default: .useAppSetting)
-    var theme: WidgetThemeChoice
-    @Parameter(title: "Gurbani Font", default: .useAppSetting)
-    var font: WidgetFontChoice
-    @Parameter(title: "Widget Theme", default: .useAppSetting)
-    var frame: WidgetFrameChoice
+    @Parameter(title: "Design", default: .studio)
+    var design: WidgetDesignChoice
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Rotate \(\.$frequency), theme \(\.$theme), font \(\.$font), widget theme \(\.$frame)")
+        Summary("Rotate \(\.$frequency), design \(\.$design)")
     }
 }
 
-struct ShortGurbaniConfigurationIntent: WidgetConfigurationIntent, AppearanceWidgetConfiguration {
+struct ShortGurbaniConfigurationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Short Gurbani Settings"
     static var description = IntentDescription("Customize this Short Gurbani widget.")
 
-    @Parameter(title: "Theme", default: .useAppSetting)
-    var theme: WidgetThemeChoice
-    @Parameter(title: "Gurbani Font", default: .useAppSetting)
-    var font: WidgetFontChoice
-    @Parameter(title: "Widget Theme", default: .useAppSetting)
-    var frame: WidgetFrameChoice
+    @Parameter(title: "Design", default: .studio)
+    var design: WidgetDesignChoice
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Theme \(\.$theme), font \(\.$font), widget theme \(\.$frame)")
+        Summary("Design \(\.$design)")
     }
 }
 
-struct HukamnamaConfigurationIntent: WidgetConfigurationIntent, AppearanceWidgetConfiguration {
+struct HukamnamaConfigurationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Hukamnama Settings"
     static var description = IntentDescription("Customize this Hukamnama Sahib widget.")
 
-    @Parameter(title: "Theme", default: .useAppSetting)
-    var theme: WidgetThemeChoice
-    @Parameter(title: "Gurbani Font", default: .useAppSetting)
-    var font: WidgetFontChoice
-    @Parameter(title: "Widget Theme", default: .useAppSetting)
-    var frame: WidgetFrameChoice
+    @Parameter(title: "Design", default: .studio)
+    var design: WidgetDesignChoice
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Theme \(\.$theme), font \(\.$font), widget theme \(\.$frame)")
+        Summary("Design \(\.$design)")
     }
 }

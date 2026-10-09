@@ -8,6 +8,7 @@ struct NitVaakApp: App {
     @StateObject private var hukamnamaHistoryService = HukamnamaHistoryService()
     @StateObject private var preferencesService = PreferencesService()
     @StateObject private var storeService = StoreService()
+    @StateObject private var router = AppRouter()
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,7 @@ struct NitVaakApp: App {
                 .environmentObject(hukamnamaHistoryService)
                 .environmentObject(preferencesService)
                 .environmentObject(storeService)
+                .environmentObject(router)
         }
         .modelContainer(for: FavoriteVerse.self)
     }
@@ -25,20 +27,29 @@ struct NitVaakApp: App {
 private struct RootView: View {
     @State private var linkedVerse: GurbaniVerse?
     @EnvironmentObject private var gurbaniService: GurbaniService
+    @EnvironmentObject private var router: AppRouter
 
     var body: some View {
-        TabView {
+        TabView(selection: $router.selectedTab) {
             NavigationStack { HomeView() }
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(AppTab.home)
+
+            NavigationStack { WidgetStudioView() }
+                .tabItem { Label("Widgets", systemImage: "square.grid.2x2") }
+                .tag(AppTab.widgets)
 
             NavigationStack { FavoritesView() }
                 .tabItem { Label("Favorites", systemImage: "heart") }
+                .tag(AppTab.favorites)
 
             NavigationStack { HukamnamaHistoryView() }
                 .tabItem { Label("History", systemImage: "calendar") }
+                .tag(AppTab.history)
 
             NavigationStack { SettingsView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(AppTab.settings)
         }
         .tint(NitVaakTheme.moss)
         .onOpenURL(perform: openDeepLink)
@@ -55,7 +66,16 @@ private struct RootView: View {
     }
 
     private func openDeepLink(_ url: URL) {
-        guard url.scheme == "nitvaak", url.host == "gurbani",
+        guard url.scheme == "nitvaak" else { return }
+        if url.host == "widgets" {
+            if url.pathComponents.dropFirst().first == "guide" {
+                router.openWidgetGuide()
+            } else {
+                router.openWidgetStudio()
+            }
+            return
+        }
+        guard url.host == "gurbani",
               let id = url.pathComponents.dropFirst().first else { return }
         if let entry = ShortGurbaniRepository().entry(for: id) {
             linkedVerse = GurbaniVerse(

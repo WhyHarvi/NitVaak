@@ -6,9 +6,7 @@ struct ShortGurbaniEntry: TimelineEntry {
     let date: Date
     let content: ShortGurbani?
     let displayLanguage: DisplayLanguage
-    let colorTheme: WidgetColorTheme
-    let fontOption: GurbaniFontOption
-    let frameStyle: WidgetFrameStyle
+    let design: WidgetDesign
 }
 
 struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
@@ -19,7 +17,7 @@ struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
     private let storage = SharedStorage.shared
 
     func placeholder(in context: Context) -> ShortGurbaniEntry {
-        entry(at: .now, family: context.family, frequency: .daily)
+        entry(at: .now, family: context.family, frequency: .daily, design: storage.effectiveWidgetDesign)
     }
 
     func snapshot(
@@ -30,7 +28,7 @@ struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
             at: .now,
             family: context.family,
             frequency: storage.rotationFrequency,
-            appearance: configuration.appearance(using: storage)
+            design: configuration.design.resolved(using: storage)
         )
     }
 
@@ -40,7 +38,7 @@ struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
     ) async -> Timeline<ShortGurbaniEntry> {
         let now = Date()
         let frequency = storage.rotationFrequency
-        let appearance = configuration.appearance(using: storage)
+        let design = configuration.design.resolved(using: storage)
         var date = now
         var entries: [ShortGurbaniEntry] = []
         for _ in 0..<entryCount(for: frequency) {
@@ -48,7 +46,7 @@ struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
                 at: date,
                 family: context.family,
                 frequency: frequency,
-                appearance: appearance
+                design: design
             ))
             date = RotationSchedule.nextBoundary(after: date, frequency: frequency)
         }
@@ -59,20 +57,13 @@ struct ShortGurbaniTimelineProvider: AppIntentTimelineProvider {
         at date: Date,
         family: WidgetFamily,
         frequency: RotationFrequency,
-        appearance: WidgetAppearance? = nil
+        design: WidgetDesign
     ) -> ShortGurbaniEntry {
-        let resolved = appearance ?? WidgetAppearance(
-            colorTheme: storage.effectiveColorTheme,
-            fontOption: storage.effectiveFontOption,
-            frameStyle: storage.effectiveFrameStyle
-        )
-        return ShortGurbaniEntry(
+        ShortGurbaniEntry(
             date: date,
             content: selector.content(for: family.gurbaniSize, date: date, frequency: frequency),
             displayLanguage: storage.displayLanguage,
-            colorTheme: resolved.colorTheme,
-            fontOption: resolved.fontOption,
-            frameStyle: resolved.frameStyle
+            design: design
         )
     }
 
@@ -100,16 +91,14 @@ struct ShortGurbaniWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: ShortGurbaniEntry
 
-    private var palette: WidgetThemePalette { entry.colorTheme.palette }
-
     var body: some View {
         Group {
             if let content = entry.content {
                 switch family {
                 case .accessoryRectangular: lockScreen(content)
-                case .systemSmall: framed { small(content) }
-                case .systemMedium: framed { medium(content) }
-                default: framed { large(content) }
+                case .systemSmall: face(content, size: .small)
+                case .systemMedium: face(content, size: .medium)
+                default: face(content, size: .large)
                 }
             } else {
                 Text("Open NitVaak to prepare Gurbani").font(.caption).foregroundStyle(.secondary)
@@ -118,8 +107,14 @@ struct ShortGurbaniWidgetView: View {
         .widgetURL(entry.content?.detailURL)
     }
 
-    private func framed<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        WidgetFrame(style: entry.frameStyle, palette: palette, content: content)
+    private func face(_ content: ShortGurbani, size: WidgetFaceSize) -> some View {
+        WidgetVerseFace(
+            design: entry.design,
+            size: size,
+            gurmukhi: content.gurmukhiText,
+            meaning: meaning(for: content),
+            reference: content.ang.map { "Ang \($0)" }
+        )
     }
 
     private func lockScreen(_ content: ShortGurbani) -> some View {
@@ -141,7 +136,7 @@ struct ShortGurbaniWidgetView: View {
         style: Font.TextStyle
     ) -> some View {
         Text(lockScreenText(for: content))
-            .font(entry.fontOption.font(style, weight: .medium))
+            .font(entry.design.fontOption.font(style, weight: .medium))
             .lineSpacing(lockScreenLineCount(for: content) == 2 ? 2 : 0)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -166,94 +161,6 @@ struct ShortGurbaniWidgetView: View {
         lockScreenText(for: content).split(separator: "\n", omittingEmptySubsequences: true).count
     }
 
-    private func small(_ content: ShortGurbani) -> some View {
-        VStack(alignment: .center, spacing: 6) {
-            symbol
-            fullGurbani(content, scale: .small)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private func medium(_ content: ShortGurbani) -> some View {
-        VStack(alignment: .center, spacing: 8) {
-            symbol
-            fullGurbani(content, scale: .medium)
-            if let translation = meaning(for: content) {
-                Text(translation)
-                    .font(.caption2)
-                    .foregroundStyle(palette.secondaryText)
-                    .lineLimit(3)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private func large(_ content: ShortGurbani) -> some View {
-        VStack(alignment: .center, spacing: 12) {
-            symbol
-            fullGurbani(content, scale: .large)
-            if let translation = meaning(for: content) {
-                Text(translation)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .lineSpacing(3)
-                    .lineLimit(6)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private var symbol: some View {
-        Text("ੴ")
-            .font(entry.fontOption.font(.caption2, weight: .semibold))
-            .foregroundStyle(palette.symbol)
-            .widgetAccentable()
-    }
-
-    private enum HomeWidgetScale { case small, medium, large }
-
-    @ViewBuilder
-    private func fullGurbani(_ content: ShortGurbani, scale: HomeWidgetScale) -> some View {
-        switch scale {
-        case .small:
-            ViewThatFits(in: .vertical) {
-                fittedText(content, style: .title3)
-                fittedText(content, style: .body)
-                fittedText(content, style: .callout)
-                fittedText(content, style: .footnote)
-                fittedText(content, style: .caption)
-            }
-        case .medium:
-            ViewThatFits(in: .vertical) {
-                fittedText(content, style: .title2)
-                fittedText(content, style: .title3)
-                fittedText(content, style: .body)
-                fittedText(content, style: .callout)
-                fittedText(content, style: .footnote)
-            }
-        case .large:
-            ViewThatFits(in: .vertical) {
-                fittedText(content, style: .title)
-                fittedText(content, style: .title2)
-                fittedText(content, style: .title3)
-                fittedText(content, style: .body)
-                fittedText(content, style: .callout)
-            }
-        }
-    }
-
-    private func fittedText(_ content: ShortGurbani, style: Font.TextStyle) -> some View {
-        Text(content.gurmukhiText)
-            .font(entry.fontOption.font(style, weight: .medium))
-            .foregroundStyle(palette.primaryText)
-            .lineSpacing(3)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .center)
-    }
-
     private func meaning(for content: ShortGurbani) -> String? {
         switch entry.displayLanguage {
         case .gurmukhiOnly: nil
@@ -261,7 +168,6 @@ struct ShortGurbaniWidgetView: View {
         case .gurmukhiEnglish: content.translation
         }
     }
-
 }
 
 struct TranslatedVerseWidget: Widget {
@@ -274,7 +180,7 @@ struct TranslatedVerseWidget: Widget {
             provider: ShortGurbaniTimelineProvider()
         ) { entry in
             ShortGurbaniWidgetView(entry: entry)
-                .containerBackground(for: .widget) { entry.colorTheme.palette.background }
+                .containerBackground(for: .widget) { WidgetBackground(design: entry.design) }
         }
         .configurationDisplayName("Short Gurbani")
         .description("A complete one- or two-line Gurbani excerpt, available offline.")
