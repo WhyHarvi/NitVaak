@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -5,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var router: AppRouter
     @State private var showPremium = false
+    @State private var showManageSubscriptions = false
 
     var body: some View {
         Form {
@@ -58,16 +60,44 @@ struct SettingsView: View {
                 Text("Colors, typeface, frame and layout for every Home Screen and Lock Screen widget.")
             }
 
-            Section("Premium") {
+            Section {
                 if store.isPremium {
-                    Label("NitVaak Premium is active", systemImage: "checkmark.seal.fill")
+                    Label(premiumStatusTitle, systemImage: "checkmark.seal.fill")
                         .foregroundStyle(NitVaakTheme.moss)
+                    if store.activePlan?.isSubscription == true || store.hasRedundantSubscription {
+                        Button("Manage Subscription") {
+                            showManageSubscriptions = true
+                        }
+                    }
                 } else {
                     Button {
                         showPremium = true
                     } label: {
                         Label("Unlock Premium", systemImage: "sparkles")
                     }
+                    Button("Restore Purchases") {
+                        Task { await store.restorePurchases() }
+                    }
+                    .disabled(store.isLoading)
+                }
+            } header: {
+                Text("Premium")
+            } footer: {
+                if store.hasRedundantSubscription {
+                    Text("You own Lifetime, so your subscription is no longer needed. Cancel it in Manage Subscription to stop future charges.")
+                } else if let notice = store.purchaseNotice, !store.isPremium {
+                    Text(notice)
+                }
+            }
+
+            Section("About") {
+                NavigationLink {
+                    AboutView()
+                } label: {
+                    Label("About NitVaak", systemImage: "info.circle")
+                }
+                Link(destination: AppLinks.supportEmailURL) {
+                    Label("Contact Support", systemImage: "envelope")
                 }
             }
 
@@ -81,6 +111,12 @@ struct SettingsView: View {
         .sheet(isPresented: $showPremium) {
             NavigationStack { PremiumView() }
         }
+        .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+    }
+
+    private var premiumStatusTitle: String {
+        guard let plan = store.activePlan else { return "NitVaak Premium is active" }
+        return "NitVaak Premium · \(plan.title)"
     }
 
     private var liveDesign: WidgetDesign {

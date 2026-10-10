@@ -1,0 +1,106 @@
+:root {
+  --bg: #f6f4ec;
+  --surface: #fdfbf5;
+  --ink: #1f211c;
+  --muted: #5a5c52;
+  --accent: #40522f;
+  --gold: #a37a33;
+  --hairline: rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e100d;
+    --surface: #181a16;
+    --ink: #efeee8;
+    --muted: #b6b5ab;
+    --accent: #adbf94;
+    --gold: #ccab69;
+    --hairline: rgba(255, 255, 255, 0.12);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 20px 72px;
+}
+
+header.site {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+header.site a.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 22px/1.2 Georgia, "Iowan Old Style", serif;
+}
+
+header.site a.brand span {
+  color: var(--accent);
+  font-weight: 400;
+  margin-right: 8px;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  margin-left: 16px;
+  font-size: 15px;
+}
+
+nav a:first-child { margin-left: 0; }
+nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+
+h1, h2, h3 {
+  font-family: Georgia, "Iowan Old Style", serif;
+  line-height: 1.25;
+}
+
+h1 { font-size: 34px; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 40px 0 8px; }
+h3 { font-size: 18px; margin: 28px 0 4px; }
+
+p, li { color: var(--ink); }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 24px 0;
+}
+
+.gurmukhi {
+  font-size: 40px;
+  color: var(--gold);
+  margin: 0;
+  font-family: "Mukta Mahee", "Noto Serif Gurmukhi", serif;
+}
+
+footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  color: var(--muted);
+}

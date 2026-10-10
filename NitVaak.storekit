@@ -1,10 +1,22 @@
 {
   "identifier" : "8F3A1C90",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
-
+    {
+      "displayPrice" : "39.99",
+      "familyShareable" : false,
+      "internalID" : "20991004",
+      "localizations" : [
+        {
+          "description" : "Unlock every NitVaak Premium design and typeface, forever.",
+          "displayName" : "NitVaak Premium Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.harvi.NitVaak.premium.lifetime",
+      "referenceName" : "NitVaak Premium Lifetime",
+      "type" : "NonConsumable"
+    }
   ],
   "settings" : {
     "_applicationInternalID" : "",
@@ -64,21 +76,36 @@
   "subscriptionGroups" : [
     {
       "id" : "20991001",
-      "localizations" : [
-
-      ],
+      "localizations" : [],
       "name" : "NitVaak Premium",
       "subscriptions" : [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "2.99",
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "19.99",
           "familyShareable" : false,
           "groupNumber" : 1,
+          "internalID" : "20991003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlock premium widget designs and Gurbani typefaces, billed yearly.",
+              "displayName" : "NitVaak Premium Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.harvi.NitVaak.premium.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "NitVaak Premium Yearly",
+          "subscriptionGroupID" : "20991001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
           "internalID" : "20991002",
           "introductoryOffer" : null,
           "localizations" : [

@@ -35,6 +35,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaak
         PRODUCT_NAME: NitVaak
+        # iPhone only for v1; iPad would need its own layouts and 13" screenshots.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
         NITVAAK_HUKAMNAMA_BASE_URL: "https://nitvaak-hukamnama.harvicustom.workers.dev"
     info:
@@ -46,11 +48,8 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
+        # Only HTTPS via URLSession — exempt, so App Store Connect skips the export compliance prompt.
+        ITSAppUsesNonExemptEncryption: false
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIAppFonts:
@@ -68,6 +67,28 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.harvi.NitVaak
+    postBuildScripts:
+      - name: Verify bundled Gurbani database
+        basedOnDependencyAnalysis: false
+        script: |
+          # gurbani.sqlite is gitignored, so a fresh checkout archives an app with no
+          # scripture. Fail Release builds (and so archives) unless the pinned database
+          # is in the bundle; Debug builds only warn.
+          DB="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/gurbani.sqlite"
+          EXPECTED=$(plutil -extract expectedByteCount raw "${SRCROOT}/NitVaak/Data/Sources/DatasetMetadata.json")
+          LEVEL=warning
+          [ "${CONFIGURATION}" = "Release" ] && LEVEL=error
+          if [ ! -f "$DB" ]; then
+            echo "${LEVEL}: gurbani.sqlite is not in the app bundle. Run Scripts/setup-gurbani-database.sh, then xcodegen generate."
+            [ "$LEVEL" = "error" ] && exit 1
+            exit 0
+          fi
+          ACTUAL=$(stat -f%z "$DB")
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "${LEVEL}: bundled gurbani.sqlite is ${ACTUAL} bytes, expected ${EXPECTED}. Re-run Scripts/setup-gurbani-database.sh."
+            [ "$LEVEL" = "error" ] && exit 1
+          fi
+          exit 0
     dependencies:
       - target: NitVaakWidget
         embed: true
@@ -88,6 +109,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaak.NitVaakWidget
         PRODUCT_NAME: NitVaakWidget
+        TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
     info:
