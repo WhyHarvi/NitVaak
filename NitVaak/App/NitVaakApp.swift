@@ -26,7 +26,11 @@ struct NitVaakApp: App {
 
 private struct RootView: View {
     @State private var linkedVerse: GurbaniVerse?
+    @State private var isShowingLaunchPaywall = false
+    /// Set the first time the app opens, so the Premium sheet is offered exactly once.
+    @AppStorage("hasSeenLaunchPaywall") private var hasSeenLaunchPaywall = false
     @EnvironmentObject private var gurbaniService: GurbaniService
+    @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var router: AppRouter
 
     var body: some View {
@@ -63,6 +67,19 @@ private struct RootView: View {
                     }
             }
         }
+        .sheet(isPresented: $isShowingLaunchPaywall) {
+            NavigationStack { PremiumView() }
+        }
+        .task(showLaunchPaywallIfNeeded)
+    }
+
+    /// Offers Premium once, on the very first launch. Marked as seen before showing,
+    /// so quitting the app mid-sheet doesn't bring it back.
+    private func showLaunchPaywallIfNeeded() {
+        guard !hasSeenLaunchPaywall else { return }
+        hasSeenLaunchPaywall = true
+        guard !store.isPremium, linkedVerse == nil else { return }
+        isShowingLaunchPaywall = true
     }
 
     private func openDeepLink(_ url: URL) {

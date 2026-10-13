@@ -2,7 +2,7 @@ import StoreKit
 import SwiftUI
 
 /// Paywall screen presenting NitVaak Premium's yearly, monthly and lifetime plans,
-/// opened from Settings and from locked designs in Widget Studio.
+/// opened once on first launch, from Settings, and from locked designs in Widget Studio.
 ///
 /// App Review (guideline 3.1.2) requires the paywall itself to show each plan's
 /// title, length and billed price, explain auto-renewal, and link to the Terms of
