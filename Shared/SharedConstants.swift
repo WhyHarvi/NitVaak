@@ -1,7 +1,7 @@
 import Foundation
 
 enum SharedConstants {
-    static let appGroupIdentifier = "group.com.harvi.NitVaak"
+    static let appGroupIdentifier = "group.com.harvi.NitVaak.shared"
     static let gurbaniDatabaseResourceName = "gurbani"
     static let hukamnamaResourceName = "hukamnama-records"
     static let translatedVerseResourceName = "gurbani-verse-translations"

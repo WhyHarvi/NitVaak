@@ -11,7 +11,7 @@ Status as of 8 Oct 2026.
 ## 1. Developer account and agreements
 *Where: App Store Connect → Business, and developer.apple.com → Account.*
 
-- ⬜ Apple Developer Program membership is active for team `R5W46SCXNZ`.
+- ⬜ Apple Developer Program membership is active for team `FUG68F5666` (Harwinder Singh, Individual).
 - ⬜ Accept the latest **Apple Developer Program License Agreement**. Uploads are blocked until you do.
 - ⬜ Sign the **Paid Apps Agreement**, and complete **Banking** and **Tax** (W‑9 in the US, otherwise W‑8BEN). Without this, purchases won't load in the live app, even after approval.
 - ⬜ Declare your **EU Digital Services Act trader status**. You need it to be available in EU storefronts. A trader (anyone selling in-app purchases is almost certainly one) has their address, phone and email shown publicly on the EU App Store. The alternative is to leave EU countries out of availability in section 7.
@@ -20,9 +20,9 @@ Status as of 8 Oct 2026.
 ## 2. Identifiers, capabilities and signing
 *Where: developer.apple.com → Certificates, IDs & Profiles.*
 
-- ⬜ App ID `com.harvi.NitVaak` with the **App Groups** capability, set to `group.com.harvi.NitVaak`.
+- ⬜ App ID `com.harvi.NitVaak` with the **App Groups** capability, set to `group.com.harvi.NitVaak.shared`.
 - ⬜ App ID `com.harvi.NitVaak.NitVaakWidget` with the same App Group.
-- ⬜ Register the App Group `group.com.harvi.NitVaak`. Without it, widgets show "Open NitVaak" forever on real devices.
+- ⬜ Register the App Group `group.com.harvi.NitVaak.shared`. Without it, widgets show "Open NitVaak" forever on real devices.
 - ⬜ Confirm **In-App Purchase** is enabled on the app's App ID (it's on by default).
 - ✅ Automatic signing and the development team are set in `project.yml`.
 - ⚠️ Bundle IDs can't be changed after the first upload.

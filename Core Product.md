@@ -271,7 +271,7 @@ Store lightweight preferences using shared `UserDefaults`.
 
 Prepare shared storage using an App Group identifier such as:
 
-`group.com.harvi.NitVaak`
+`group.com.harvi.NitVaak.shared`
 
 Keep this identifier in one shared constant.
 
@@ -463,7 +463,7 @@ Buttons should have appropriate tap targets.
 
 Create shared configuration around:
 
-`group.com.harvi.NitVaak`
+`group.com.harvi.NitVaak.shared`
 
 The main app and widget will eventually share:
 
@@ -569,7 +569,7 @@ Clearly explain that before widgets can fully share data, the developer must con
 - Team
 - signing
 - App Groups capability
-- `group.com.harvi.NitVaak`
+- `group.com.harvi.NitVaak.shared`
 - both the NitVaak app and NitVaakWidget target
 
 Also explain how to test the widget in an iPhone simulator.

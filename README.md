@@ -74,7 +74,7 @@ open NitVaak.xcodeproj
 
 1. Select a Development Team for both the **NitVaak** and **NitVaakWidget** targets.
 2. In **Signing & Capabilities**, confirm the App Groups capability exists on both targets.
-3. Register and enable `group.com.harvi.NitVaak` for both App IDs in the Apple Developer portal, then select it in both targets.
+3. Register and enable `group.com.harvi.NitVaak.shared` for both App IDs in the Apple Developer portal, then select it in both targets.
 4. If you change the bundle IDs, update them and the App Group in `project.yml` and `Shared/SharedConstants.swift`, then regenerate.
 
 The entitlements are already declared in `project.yml`, but Apple signing must authorize the group before preferences can be shared on a signed device.
