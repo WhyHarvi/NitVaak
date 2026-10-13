@@ -146,3 +146,24 @@ targets:
     dependencies:
       - target: NitVaak
       - sdk: libsqlite3.tbd
+  NitVaakUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NitVaakUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.harvi.NitVaakUITests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: NitVaak
+schemes:
+  # App Store screenshots only; kept out of the NitVaak scheme so normal test runs stay fast.
+  NitVaakScreenshots:
+    build:
+      targets:
+        NitVaak: all
+        NitVaakUITests: [test]
+    test:
+      targets:
+        - NitVaakUITests

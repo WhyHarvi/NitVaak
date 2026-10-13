@@ -91,7 +91,7 @@ Status as of 8 Oct 2026.
 - ⬜ Leave **"Make available on Apple Silicon Macs"** and **Vision Pro** off for v1 unless you've tested them.
 
 ## 8. Version 1.0 page (Prepare for Submission)
-- ⬜ **Screenshots**: iPhone **6.9-inch, 1320 × 2868 portrait**, 3 to 10 images. Apple scales them down for smaller iPhones. Capture from the iPhone 17 Pro Max simulator with `xcrun simctl io booted screenshot shot.png`. They must show the real app (guideline 2.3.3); the shot list is in the metadata file.
+- ✅ **Screenshots**: 3 uploaded (Hukamnama, Widget Studio, History) to App Store Connect's **"iPhone with Dynamic Island (medium display)"** slot, which now takes 1206 × 2622 or 1179 × 2556. Sources are in `Release/Screenshots/AppStore/` (1320 × 2868); regenerate them with the `NitVaakScreenshots` scheme on the iPhone 17 Pro Max simulator, then scale with `sips -z 2622 1206`. ⬜ Optionally add Home Screen and Lock Screen widget shots taken on a device.
 - ⬜ App Preview video (optional).
 - ⬜ **Promotional text**, **Description**, **Keywords**, **Support URL** and **Marketing URL** (optional): see the metadata file.
 - ⬜ **Copyright**: `2026 <your legal name>`.
