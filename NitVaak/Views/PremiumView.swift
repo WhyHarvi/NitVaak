@@ -8,6 +8,9 @@ import SwiftUI
 /// title, length and billed price, explain auto-renewal, and link to the Terms of
 /// Use and Privacy Policy — keep those pieces when restyling this screen.
 struct PremiumView: View {
+    /// True for the first-launch offer, which ends with a way to carry on without paying.
+    var showsContinueFree = false
+
     @EnvironmentObject private var store: StoreService
     @Environment(\.dismiss) private var dismiss
     @State private var selectedPlan: PremiumPlan = .yearly
@@ -41,6 +44,19 @@ struct PremiumView: View {
                 }
 
                 purchaseSection
+
+                if showsContinueFree {
+                    Button("Continue with Free Version") { dismiss() }
+                        .font(.headline)
+                        .foregroundStyle(NitVaakTheme.moss)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(NitVaakTheme.hairline)
+                        )
+                        .buttonStyle(.plain)
+                }
             }
             .padding(24)
         }

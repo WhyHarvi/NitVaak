@@ -67,8 +67,8 @@ private struct RootView: View {
                     }
             }
         }
-        .sheet(isPresented: $isShowingLaunchPaywall) {
-            NavigationStack { PremiumView() }
+        .fullScreenCover(isPresented: $isShowingLaunchPaywall) {
+            NavigationStack { PremiumView(showsContinueFree: true) }
         }
         .task(showLaunchPaywallIfNeeded)
     }
