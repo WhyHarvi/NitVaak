@@ -53,7 +53,11 @@ struct HukamnamaHistoryView: View {
     @ViewBuilder
     private var selectedDaySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(historyService.selectedDate.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
+            // Amritsar's calendar day, matching the calendar grid; the device's timezone
+            // would show the previous day anywhere west of India.
+            Text(historyService.selectedDate.formatted(
+                Date.FormatStyle(timeZone: HukamnamaDay.timeZone).weekday(.wide).month(.wide).day().year()
+            ))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(NitVaakTheme.secondaryInk)
 
@@ -67,7 +71,9 @@ struct HukamnamaHistoryView: View {
                             verse: verse,
                             displayLanguage: preferences.displayLanguage,
                             fontOption: preferences.fontOption,
-                            presentation: .featured
+                            presentation: .featured,
+                            eyebrowIcon: "calendar",
+                            eyebrowText: "HUKAMNAMA SAHIB"
                         )
                     }
                     .buttonStyle(.plain)
