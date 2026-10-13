@@ -19,9 +19,12 @@
   "triggers": {
     "crons": ["*/15 23 * * *", "*/15 0-3 * * *"]
   },
+  // Keep only our own console logs (no client data). Automatic invocation logs and
+  // traces record request metadata such as IP addresses, which would contradict the
+  // App Store privacy label ("Data Not Collected").
   "observability": {
     "enabled": true,
-    "logs": { "head_sampling_rate": 1 },
-    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+    "logs": { "head_sampling_rate": 1, "invocation_logs": false },
+    "traces": { "enabled": false }
   }
 }
