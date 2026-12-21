@@ -120,11 +120,14 @@ CONTENT SOURCES: Gurbani text is from the Shabad OS database. The daily Hukamnam
 Contact: info.harwinder14@gmail.com
 ```
 
-## Screenshot plan (6.9-inch, 1320 × 2868)
-Captions go in the image, above the device. Keep them short.
-1. **"Gurbani, throughout your day"**: Home Screen with a medium NitVaak widget and the Hukamnama widget.
-2. **"Today's Hukamnama, verified"**: the Home tab with today's Hukamnama open, with the Punjabi explanation.
-3. **"On your Lock Screen"**: Lock Screen with the rectangular widget.
-4. **"Design your widgets"**: the Widget Studio grid of designs.
-5. **"Every past Hukamnama"**: the History calendar.
-6. **"Make it yours"**: Darbar, Amrit Vela and Midnight widget designs side by side.
+## Screenshots (8, in upload order)
+Made by `Release/Screenshots/build.py` from real simulator captures. No price wording such as "free": Apple does not allow it in screenshots (guideline 2.3.7).
+1. **The daily Hukamnama from Sri Harmandir Sahib**: the Home tab.
+2. **Gurbani widgets for your Home Screen**: Compact Hukamnama, Short Gurbani and NitVaak widgets in the Darbar design.
+3. **The Hukamnama on your Lock Screen**: Today's Hukamnama and Short Gurbani widgets.
+4. **Share the Hukamnama as a picture**: the share screen.
+5. **Read it in full, with the Punjabi explanation**: the reading screen.
+6. **Choose from 11 widget designs**: Widget Studio.
+7. **A daily reminder at the time you choose**: the reminder on the Lock Screen.
+8. **Look back at past Hukamnamas**: the History calendar.
+

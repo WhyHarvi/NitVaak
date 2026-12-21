@@ -1,48 +1,63 @@
 import XCTest
 
-/// Captures App Store screenshots of the main screens. Run on the iPhone 17 Pro Max
-/// simulator (6.9-inch, 1320 × 2868) with the `NitVaakScreenshots` scheme; the images
-/// are saved as attachments in the result bundle.
+/// Captures the App Store screenshots. Run on a clean iPhone 17 Pro Max simulator
+/// (6.9-inch, 1320 × 2868) with the `NitVaakScreenshots` scheme; the images are saved
+/// as attachments in the result bundle. `Release/Screenshots/build.py` adds the captions.
 @MainActor
 final class AppStoreScreenshotTests: XCTestCase {
+    private let app = XCUIApplication()
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
-    func testCaptureScreens() throws {
-        let app = XCUIApplication()
+    func testCaptureAppScreens() throws {
         app.launch()
+        XCTAssertTrue(app.staticTexts["ਨਿਤ ਵਾਕ"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Today’s Hukamnama"].waitForExistence(timeout: 30))
+        sleep(2)
+        capture("home")
 
-        // The Premium offer appears on first launch only.
-        let continueFree = app.buttons["Continue with Free Version"]
-        if continueFree.waitForExistence(timeout: 8) {
-            capture("01-premium-offer")
-            continueFree.tap()
-        }
+        app.buttons["Share Hukamnama"].tap()
+        XCTAssertTrue(app.navigationBars["Share Hukamnama"].waitForExistence(timeout: 5))
+        app.buttons["Darbar design"].tap()
+        sleep(3)
+        capture("share")
+        app.buttons["Close"].tap()
 
-        XCTAssertTrue(app.staticTexts["ਨਿਤ ਵਾਕ"].waitForExistence(timeout: 10))
-        // Give today's Hukamnama time to arrive from the server.
-        sleep(6)
-        capture("02-home")
+        app.buttons["Daily reminder"].tap()
+        let toggle = app.switches["Remind me every day"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.switches.firstMatch.tap()
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(app.staticTexts["Time"].waitForExistence(timeout: 5))
+        sleep(2)
+        capture("reminder")
+        app.buttons["Done"].tap()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Open today’s Hukamnama")).firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Hukamnama Sahib"].waitForExistence(timeout: 5))
+        sleep(2)
+        capture("reading")
+        app.navigationBars.buttons.firstMatch.tap()
 
         app.tabBars.buttons["Widgets"].tap()
         XCTAssertTrue(app.navigationBars["Widget Studio"].waitForExistence(timeout: 5))
         sleep(2)
-        capture("04-widget-studio")
+        capture("studio-classic")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Darbar design")).firstMatch.tap()
+        sleep(4)
+        capture("studio-darbar")
+        app.segmentedControls.buttons["Lock"].tap()
+        sleep(2)
+        capture("studio-lock")
 
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 5))
-        sleep(3)
-        // Show a past day that has a Hukamnama rather than today's empty state.
-        let pastDay = Calendar.current.date(byAdding: .day, value: -2, to: .now)!
-        let dayLabel = pastDay.formatted(.dateTime.month(.wide).day())
-        let dayCell = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", dayLabel)).firstMatch
-        if dayCell.waitForExistence(timeout: 10) {
-            dayCell.tap()
-            sleep(3)
-        }
-        capture("05-history")
+        sleep(4)
+        capture("history")
     }
 
     private func capture(_ name: String) {
