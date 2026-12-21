@@ -91,7 +91,7 @@ Status as of 8 Oct 2026.
 - ⬜ Leave **"Make available on Apple Silicon Macs"** and **Vision Pro** off for v1 unless you've tested them.
 
 ## 8. Version 1.0 page (Prepare for Submission)
-- ⬜ **Screenshots**: 8 new ones for 1.2 are in `Release/Screenshots/AppStore/` (1320 × 2868). App Store Connect's **"iPhone with Dynamic Island (medium display)"** slot takes 1206 × 2622, so upload the copies in `Release/Screenshots/AppStore/1206x2622/`. To remake them: run the `NitVaakScreenshots` scheme on a clean iPhone 17 Pro Max simulator, export the captures, then `python3 Release/Screenshots/build.py <captures folder>`.
+- ✅ **Screenshots**: 8 new ones for 1.2, uploaded 21 Dec 2026, are in `Release/Screenshots/AppStore/` (1320 × 2868). App Store Connect's **"iPhone with Dynamic Island (medium display)"** slot takes 1206 × 2622, so use the copies in `Release/Screenshots/AppStore/1206x2622/`. They are locked while a version is waiting for review. To remake them: run the `NitVaakScreenshots` scheme on a clean iPhone 17 Pro Max simulator, export the captures, then `python3 Release/Screenshots/build.py <captures folder>`.
 - ⬜ App Preview video (optional).
 - ⬜ **Promotional text**, **Description**, **Keywords**, **Support URL** and **Marketing URL** (optional): see the metadata file.
 - ⬜ **Copyright**: `2026 <your legal name>`.
