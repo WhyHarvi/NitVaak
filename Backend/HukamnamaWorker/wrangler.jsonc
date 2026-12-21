@@ -6,6 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "DATASET_VERSION": "4.8.7",
+    // "true" also accepts a Hukamnama in which SGPC spelled one clause differently from
+    // Shabad OS by at most a letter's length. The app always shows the Shabad OS text.
+    "ALLOW_SPELLING_VARIANTS": "true",
     "SGPC_POSTS_ENDPOINT": "https://sgpc.net/wp-json/wp/v2/posts?categories=3&per_page=5&orderby=date&order=desc&_fields=id,date,link,slug,title,content"
   },
   "d1_databases": [

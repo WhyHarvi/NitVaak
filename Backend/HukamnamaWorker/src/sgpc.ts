@@ -9,7 +9,7 @@ export interface SGPCMukhwak {
   englishTranslation?: string;
 }
 
-interface WordPressPost {
+export interface WordPressPost {
   id: number;
   date: string;
   link: string;
@@ -81,10 +81,19 @@ export function parsePosts(value: unknown): WordPressPost[] {
 export function parseMukhwak(post: WordPressPost): SGPCMukhwak {
   if (post.content.protected) throw new SGPCSourceError("SGPC post content is protected.");
   const date = parseTitleDate(post.title.rendered);
-  const paragraphs = paragraphTexts(post.content.rendered);
-  const paragraph = paragraphs[0];
-  if (!paragraph) throw new SGPCSourceError("SGPC post has no first paragraph.");
-  const angMatch = paragraph.match(/\(\s*ਅੰਗ\s*:\s*([੦-੯]+)\s*\)/u);
+  const allParagraphs = paragraphTexts(post.content.rendered);
+  if (allParagraphs.length === 0) throw new SGPCSourceError("SGPC post has no first paragraph.");
+  // The date line with the Ang closes the Gurbani paragraph, but SGPC sometimes
+  // puts it at the top of the next one, above the Punjabi explanation.
+  const angPattern = /\(\s*ਅੰਗ\s*:\s*([੦-੯]+)\s*\)/u;
+  const startsNextParagraph = !angPattern.test(allParagraphs[0]!) &&
+    angPattern.test(allParagraphs[1]?.split("\n")[0] ?? "");
+  const [dateLine = "", ...rest] = startsNextParagraph ? allParagraphs[1]!.split("\n") : [];
+  const paragraph = startsNextParagraph ? `${allParagraphs[0]}\n${dateLine}` : allParagraphs[0]!;
+  const paragraphs = startsNextParagraph
+    ? [paragraph, rest.join("\n").trim(), ...allParagraphs.slice(2)].filter(Boolean)
+    : allParagraphs;
+  const angMatch = paragraph.match(angPattern);
   if (!angMatch?.[1]) throw new SGPCSourceError("The official paragraph has no Gurmukhi Ang marker.");
   const ang = Number(Array.from(angMatch[1], digit => gurmukhiDigits[digit] ?? "").join(""));
   if (!Number.isInteger(ang) || ang < 1 || ang > 1430) {
@@ -108,6 +117,15 @@ export function parseMukhwak(post: WordPressPost): SGPCMukhwak {
     punjabiExplanation: extractPunjabiExplanation(paragraphs),
     englishTranslation: extractEnglishTranslation(paragraphs),
   };
+}
+
+/** The day a post is for, or undefined for a post that isn't a dated Mukhwak. */
+export function postDate(post: WordPressPost): string | undefined {
+  try {
+    return parseTitleDate(post.title.rendered);
+  } catch {
+    return undefined;
+  }
 }
 
 export function dateInAmritsar(date: Date): string {

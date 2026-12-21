@@ -8,6 +8,7 @@
     "check": "wrangler types --check && tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply nitvaak-hukamnama --local",
     "db:seed:local": "wrangler d1 execute nitvaak-hukamnama --local --file seed/shabad-index.sql",
+    "db:seed-clauses:local": "wrangler d1 execute nitvaak-hukamnama --local --file seed/clause-index.sql",
     "deploy:dry-run": "wrangler deploy --dry-run",
     "test": "vitest run"
   },

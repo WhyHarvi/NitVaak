@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateInAmritsar, parseMukhwak, parsePosts, SGPCSourceError } from "../src/sgpc";
+import { dateInAmritsar, parseMukhwak, parsePosts, postDate, SGPCSourceError } from "../src/sgpc";
 
 describe("SGPC parser", () => {
   it("extracts the official date, Ang, and only the first paragraph", () => {
@@ -22,6 +22,26 @@ describe("SGPC parser", () => {
     expect(parsed.punjabiExplanation).toContain("ਅਧਿਕਾਰਤ ਵਿਆਖਿਆ");
     expect(parsed.englishTranslation).toContain("official translation fixture");
     expect(parsed.englishTranslation).not.toContain("Ang: 690");
+  });
+
+  it("finds the Ang when SGPC puts the date line above the Punjabi explanation", () => {
+    const post = parsePosts([{
+      id: 42,
+      date: "2026-12-13T05:22:51",
+      slug: "13-dec-2026",
+      link: "https://sgpc.net/13-dec-2026/",
+      title: { rendered: "13-Dec-2026" },
+      content: {
+        rendered: "<p>ਸੋਰਠਿ ਮਹਲਾ ੯ ॥<br />ਪ੍ਰੀਤਮ ਜਾਨਿ ਲੇਹੁ ਮਨ ਮਾਹੀ ॥</p><p>ਐਤਵਾਰ, ੧੩ ਦਸੰਬਰ, ੨੦੨੬ (ਅੰਗ: ੬੩੪)<br /><br />ਪੰਜਾਬੀ ਵਿਆਖਿਆ :<br />ਇਹ ਪਰਖ ਲਈ ਅਧਿਕਾਰਤ ਵਿਆਖਿਆ ਦਾ ਨਮੂਨਾ ਹੈ।</p>",
+        protected: false,
+      },
+    }])[0]!;
+    const parsed = parseMukhwak(post);
+    expect(parsed.ang).toBe(634);
+    expect(parsed.gurmukhi).toBe("ਸੋਰਠਿ ਮਹਲਾ ੯ ॥\nਪ੍ਰੀਤਮ ਜਾਨਿ ਲੇਹੁ ਮਨ ਮਾਹੀ ॥");
+    expect(parsed.punjabiExplanation).toBe("ਇਹ ਪਰਖ ਲਈ ਅਧਿਕਾਰਤ ਵਿਆਖਿਆ ਦਾ ਨਮੂਨਾ ਹੈ।");
+    expect(postDate(post)).toBe("2026-12-13");
+    expect(postDate({ ...post, title: { rendered: "Press note" } })).toBeUndefined();
   });
 
   it("rejects content without an Ang marker", () => {

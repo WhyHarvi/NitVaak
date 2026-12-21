@@ -1,5 +1,7 @@
 import { ingestToday } from "./ingestion";
-import { findHukamnama, findLatestHukamnama, listAvailableDates, type VerifiedHukamnamaRow } from "./repository";
+import {
+  findHukamnama, findLatestHukamnama, listAvailableDates, type RecordScope, type VerifiedHukamnamaRow,
+} from "./repository";
 import { dateInAmritsar } from "./sgpc";
 
 export default {
@@ -11,16 +13,22 @@ export default {
         return json({ status: "ok", datasetVersion: env.DATASET_VERSION }, 200, { "Cache-Control": "no-store" });
       }
 
-      if (url.pathname === "/v1/hukamnama/available") {
+      // Version 1 serves app 1.0; version 2 may also send several or partial entries.
+      const route = url.pathname.match(/^\/v([12])\/hukamnama\/([a-z0-9-]+)$/u);
+      if (!route) return json({ error: "not_found" }, 404);
+      const scope: RecordScope = route[1] === "1" ? "whole-shabad" : "any";
+      const resource = route[2]!;
+
+      if (resource === "available") {
         const month = url.searchParams.get("month") ?? "";
         const range = monthRange(month);
         if (!range) return json({ error: "invalid_month" }, 400);
-        const dates = await listAvailableDates(env.DB, range.start, range.end);
+        const dates = await listAvailableDates(env.DB, range.start, range.end, scope);
         return json({ month, dates }, 200, { "Cache-Control": "public, max-age=300" });
       }
 
-      if (url.pathname === "/v1/hukamnama/latest") {
-        const row = await findLatestHukamnama(env.DB);
+      if (resource === "latest") {
+        const row = await findLatestHukamnama(env.DB, scope);
         if (!row) {
           return json({ status: "unavailable", reason: "No verified Hukamnama has been published yet." }, 404, {
             "Cache-Control": "public, max-age=60",
@@ -31,9 +39,9 @@ export default {
         });
       }
 
-      const date = routeDate(url.pathname, new Date());
+      const date = routeDate(resource, new Date());
       if (!date) return json({ error: "not_found" }, 404);
-      const row = await findHukamnama(env.DB, date);
+      const row = await findHukamnama(env.DB, date, scope);
       if (!row) {
         return json({ status: "unavailable", date, reason: "No verified Hukamnama is available." }, 404, {
           "Cache-Control": "public, max-age=60",
@@ -66,10 +74,9 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-function routeDate(pathname: string, now: Date): string | undefined {
-  if (pathname === "/v1/hukamnama/today") return dateInAmritsar(now);
-  const match = pathname.match(/^\/v1\/hukamnama\/(\d{4}-\d{2}-\d{2})$/u);
-  return match?.[1];
+function routeDate(resource: string, now: Date): string | undefined {
+  if (resource === "today") return dateInAmritsar(now);
+  return /^\d{4}-\d{2}-\d{2}$/u.test(resource) ? resource : undefined;
 }
 
 export function monthRange(month: string): { start: string; end: string } | undefined {
@@ -99,7 +106,7 @@ function publicRecord(row: VerifiedHukamnamaRow): Record<string, string | number
     sourcePublishedAt: row.source_published_at,
     sourceDigest: row.source_digest,
     datasetVersion: row.dataset_version,
-    matchMethod: row.match_method,
+    matchMethod: row.match_detail ?? row.match_method,
     verifiedAt: row.verified_at,
     punjabiExplanation: row.punjabi_explanation,
     englishTranslation: row.english_translation,

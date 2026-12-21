@@ -46,11 +46,13 @@ for (const row of rows) {
     startLineID: row.line_id,
     endLineID: row.line_id,
     lines: [],
+    units: [],
   };
   existing.startAng = Math.min(existing.startAng, row.ang);
   existing.endAng = Math.max(existing.endAng, row.ang);
   existing.endLineID = row.line_id;
   existing.lines.push(toUnicode(row.source_text));
+  existing.units.push({ id: row.line_id, ang: row.ang });
   shabads.set(row.shabad_id, existing);
 }
 
@@ -78,7 +80,54 @@ flushValues();
 
 mkdirSync(dirname(outputPath), { recursive: true });
 writeFileSync(outputPath, statements.join("\n") + "\n", "utf8");
+const clauseStatements = [
+  "-- Generated from the pinned read-only Shabad OS 4.8.7 database.",
+  "-- Contains identifiers and one-way fingerprints only; no Gurbani body text.",
+  "DELETE FROM shabad_clauses WHERE dataset_version = '4.8.7';",
+];
+[...shabads.values()].forEach((shabad, position) => {
+  clauseStatements.push(
+    "INSERT INTO shabad_clauses (shabad_id, position, ang_start, ang_end, clauses, dataset_version) VALUES (" +
+    [sql(shabad.id), position, shabad.startAng, shabad.endAng, sql(JSON.stringify(clausesOf(shabad))), sql(datasetVersion)].join(", ") +
+    ");"
+  );
+});
+writeFileSync(resolve(workerRoot, "seed/clause-index.sql"), clauseStatements.join("\n") + "\n", "utf8");
 console.log(`Generated ${shabads.size} Shabad fingerprints at ${outputPath}`);
+
+/// The text between ॥ marks, as [hash, length, ang, line it opens, line it closes].
+/// A clause can run over several lines, so line ids are "" where it doesn't meet an edge.
+/// Must compare the same way as src/clauses.ts.
+function clausesOf(shabad) {
+  const clauses = [];
+  let text = "";
+  let opensLine = "";
+  let ang = 0;
+  shabad.lines.forEach((line, index) => {
+    const { id, ang: lineAng } = shabad.units[index];
+    const parts = strictComparable(line).split(/॥|।।|\|\||(?=ੴ)/u);
+    let isFirst = true;
+    const isLastLine = index === shabad.lines.length - 1;
+    parts.forEach((part, partIndex) => {
+      const relaxed = relaxedComparable(part);
+      if (relaxed) {
+        if (!text) {
+          opensLine = isFirst ? id : "";
+          ang = lineAng;
+        }
+        text += relaxed;
+        isFirst = false;
+      }
+      const isEnd = partIndex < parts.length - 1 || isLastLine;
+      if (isEnd && text) {
+        const closes = parts.slice(partIndex + 1).every(rest => !relaxedComparable(rest));
+        clauses.push([digest(text).slice(0, 16), Array.from(text).length, ang, opensLine, closes ? id : ""]);
+        text = "";
+      }
+    });
+  });
+  return clauses;
+}
 
 function flushValues() {
   if (values.length === 0) return;
