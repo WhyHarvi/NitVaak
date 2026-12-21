@@ -103,13 +103,40 @@ struct HukamnamaWidgetView: View {
     var body: some View {
         Group {
             switch family {
+            case .accessoryInline:
+                Text(["ੴ ਹੁਕਮਨਾਮਾ", lockScreenDetail].compactMap { $0 }.joined(separator: " · "))
+            case .accessoryRectangular:
+                lockScreen
             case .systemLarge:
                 face(.large, text: entry.content.largeGurmukhi ?? entry.content.gurmukhi)
             default:
                 face(.medium, text: entry.content.gurmukhi)
             }
         }
-        .widgetURL(entry.sourceURL)
+        .widgetURL(SharedConstants.hukamnamaLink)
+    }
+
+    @ViewBuilder
+    private var lockScreen: some View {
+        if entry.sourceURL == nil {
+            LockScreenHukamnamaFace(fontOption: entry.design.fontOption, lines: ["Open NitVaak to load it"], detail: nil)
+        } else {
+            // The opening line if it fits, or else the shortest line.
+            LockScreenHukamnamaFace(
+                fontOption: entry.design.fontOption,
+                lines: Array(entry.openingLines.prefix(1)) + [entry.content.gurmukhi],
+                detail: lockScreenDetail
+            )
+        }
+    }
+
+    /// The Ang, or the day when the Hukamnama isn't today's.
+    private var lockScreenDetail: String? {
+        guard entry.sourceURL != nil else { return nil }
+        if !entry.isVerifiedForToday, let date = entry.hukamnamaDate {
+            return CompactHukamnamaFace.shortFormat(date)
+        }
+        return entry.content.ang.map { "Ang \($0)" }
     }
 
     private func face(_ size: WidgetFaceSize, text: String) -> some View {
@@ -137,6 +164,6 @@ struct HukamnamaWidget: Widget {
         }
         .configurationDisplayName("Today’s Hukamnama")
         .description("The verified daily Hukamnama Sahib, matched to NitVaak’s local Gurbani corpus.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }

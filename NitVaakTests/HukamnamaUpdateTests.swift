@@ -141,9 +141,10 @@ final class HukamnamaWidgetUpdaterTests: XCTestCase {
 
 final class WhatsNewTests: XCTestCase {
     func testShownOnceToPeopleUpdatingAndNeverToNewUsers() {
-        XCTAssertTrue(WhatsNew.shouldShow(lastSeen: "", hasUsedAppBefore: true))
-        XCTAssertFalse(WhatsNew.shouldShow(lastSeen: WhatsNew.version, hasUsedAppBefore: true))
-        XCTAssertFalse(WhatsNew.shouldShow(lastSeen: "", hasUsedAppBefore: false))
+        XCTAssertEqual(WhatsNew.items(lastSeen: "", hasUsedAppBefore: true), WhatsNew.Item.allCases)
+        XCTAssertEqual(WhatsNew.items(lastSeen: "1.1", hasUsedAppBefore: true), [.reminder, .share, .lockScreen])
+        XCTAssertEqual(WhatsNew.items(lastSeen: WhatsNew.version, hasUsedAppBefore: true), [])
+        XCTAssertEqual(WhatsNew.items(lastSeen: "", hasUsedAppBefore: false), [])
     }
 
     func testCompactWidgetIsSuggestedOnlyToPeopleWithTheFullOne() {

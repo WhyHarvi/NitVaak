@@ -8,10 +8,12 @@ struct HomeView: View {
     @EnvironmentObject private var preferences: PreferencesService
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var router: AppRouter
+    @EnvironmentObject private var reminder: HukamnamaReminder
     @Environment(\.scenePhase) private var scenePhase
     @Query private var favorites: [FavoriteVerse]
     @State private var now = Date()
     @State private var installedWidgets: InstalledWidgets?
+    @State private var sharing: ResolvedHukamnama?
 
     var body: some View {
         ScrollView {
@@ -35,6 +37,12 @@ struct HomeView: View {
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             installedWidgets = await InstalledWidgets.load()
+        }
+        .sheet(item: $sharing) { hukamnama in
+            NavigationStack { HukamnamaShareView(hukamnama: hukamnama) }
+        }
+        .sheet(isPresented: $router.isShowingReminder) {
+            NavigationStack { ReminderView(showsDoneButton: true) }
         }
     }
 
@@ -121,7 +129,7 @@ struct HomeView: View {
 
                 ZStack(alignment: .topTrailing) {
                     NavigationLink {
-                        VerseDetailView(verse: verse, title: "Hukamnama Sahib")
+                        VerseDetailView(verse: verse, title: "Hukamnama Sahib", hukamnama: resolved)
                     } label: {
                         GurbaniCard(
                             verse: verse,
@@ -138,7 +146,16 @@ struct HomeView: View {
                         .padding(18)
                 }
 
-                verifiedSource(resolved.record.sourceURL)
+                HStack(spacing: 10) {
+                    verifiedSource(resolved.record.sourceURL)
+                    Spacer(minLength: 0)
+                    HukamnamaActionButton(title: "Daily reminder", systemImage: reminder.isOn ? "bell.fill" : "bell") {
+                        router.isShowingReminder = true
+                    }
+                    HukamnamaActionButton(title: "Share Hukamnama", systemImage: "square.and.arrow.up") {
+                        sharing = resolved
+                    }
+                }
             }
         } else {
             hukamnamaState

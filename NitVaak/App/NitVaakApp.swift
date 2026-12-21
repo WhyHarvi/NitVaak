@@ -3,12 +3,14 @@ import SwiftUI
 
 @main
 struct NitVaakApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var gurbaniService = GurbaniService()
     @StateObject private var dailyHukamnamaService = DailyHukamnamaService()
     @StateObject private var hukamnamaHistoryService = HukamnamaHistoryService()
     @StateObject private var preferencesService = PreferencesService()
     @StateObject private var storeService = StoreService()
-    @StateObject private var router = AppRouter()
+    @StateObject private var router = AppRouter.shared
+    @StateObject private var reminder = HukamnamaReminder()
     private let hasUsedAppBefore: Bool
 
     init() {
@@ -25,6 +27,7 @@ struct NitVaakApp: App {
                 .environmentObject(preferencesService)
                 .environmentObject(storeService)
                 .environmentObject(router)
+                .environmentObject(reminder)
         }
         .modelContainer(for: FavoriteVerse.self)
     }
@@ -35,7 +38,7 @@ private struct RootView: View {
 
     @State private var linkedVerse: GurbaniVerse?
     @State private var isShowingLaunchPaywall = false
-    @State private var isShowingWhatsNew = false
+    @State private var whatsNew: WhatsNew.Announcement?
     @AppStorage("lastSeenWhatsNew") private var lastSeenWhatsNew = ""
     /// Set the first time the app opens, so the Premium sheet is offered exactly once.
     @AppStorage("hasSeenLaunchPaywall") private var hasSeenLaunchPaywall = false
@@ -84,11 +87,12 @@ private struct RootView: View {
         .task { await showWhatsNewIfNeeded() }
         .background {
             // On its own view: only one sheet can be attached to the TabView.
-            Color.clear.sheet(isPresented: $isShowingWhatsNew) {
+            Color.clear.sheet(item: $whatsNew) { announcement in
                 NavigationStack {
                     WhatsNewView(
-                        openStudio: { router.openWidgetStudio() },
-                        openGuide: { openAfterDismissal { router.openWidgetGuide() } }
+                        items: announcement.items,
+                        openReminder: { openAfterDismissal { router.openReminder() } },
+                        openStudio: { router.openWidgetStudio() }
                     )
                 }
             }
@@ -98,18 +102,19 @@ private struct RootView: View {
     /// Waits a moment so a link that opened the app goes first; What's New then waits
     /// for the next launch.
     private func showWhatsNewIfNeeded() async {
-        guard WhatsNew.shouldShow(lastSeen: lastSeenWhatsNew, hasUsedAppBefore: hasUsedAppBefore) else {
+        let items = WhatsNew.items(lastSeen: lastSeenWhatsNew, hasUsedAppBefore: hasUsedAppBefore)
+        guard !items.isEmpty else {
             lastSeenWhatsNew = WhatsNew.version
             return
         }
         try? await Task.sleep(for: .seconds(0.8))
         guard !Task.isCancelled, linkedVerse == nil, router.selectedTab == .home,
-              !router.isShowingWidgetGuide, !isShowingLaunchPaywall else { return }
+              !router.isShowingWidgetGuide, !router.isShowingReminder, !isShowingLaunchPaywall else { return }
         lastSeenWhatsNew = WhatsNew.version
-        isShowingWhatsNew = true
+        whatsNew = WhatsNew.Announcement(items: items)
     }
 
-    /// The guide is a sheet too, so What's New has to finish closing first.
+    /// The reminder is a sheet too, so What's New has to finish closing first.
     private func openAfterDismissal(_ action: @escaping @MainActor () -> Void) {
         Task {
             try? await Task.sleep(for: .seconds(0.6))
@@ -128,7 +133,12 @@ private struct RootView: View {
 
     private func openDeepLink(_ url: URL) {
         guard url.scheme == "nitvaak" else { return }
-        isShowingWhatsNew = false
+        whatsNew = nil
+        if url.host == "hukamnama" {
+            linkedVerse = nil
+            router.openHukamnama()
+            return
+        }
         if url.host == "widgets" {
             if url.pathComponents.dropFirst().first == "guide" {
                 router.openWidgetGuide()

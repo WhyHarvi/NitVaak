@@ -1,4 +1,4 @@
-# NitVaak 1.1 — App Store Connect metadata (copy-ready)
+# NitVaak 1.2 — App Store Connect metadata (copy-ready)
 
 Character counts are checked against Apple's limits. Paste each block into the matching App Store Connect field.
 
@@ -36,7 +36,7 @@ Every morning NitVaak brings you the Hukamnama Sahib from Sri Harmandir Sahib. B
 
 GURBANI ON YOUR HOME SCREEN AND LOCK SCREEN
 • Small, medium and large Home Screen widgets
-• Lock Screen widgets for a moment of Gurbani each time you pick up your phone
+• Lock Screen widgets for Gurbani and the day's Hukamnama
 • Hukamnama widgets, including a compact one with the opening lines, Ang and date
 • A translated-verse widget
 • Choose a new verse every hour, every three hours, or once a day
@@ -44,6 +44,8 @@ GURBANI ON YOUR HOME SCREEN AND LOCK SCREEN
 READ, SAVE AND RETURN
 • Browse past Hukamnamas by month
 • Save verses to your Favorites
+• Share the Hukamnama as a picture with family and friends
+• Set a daily reminder at the time that suits you
 • Short Gurbani lines for quick reflection
 
 PRIVATE AND OFFLINE
@@ -58,16 +60,20 @@ Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://whyharvi.github.io/NitVaak/privacy/
 ```
 
-## What's New in This Version (1.1)
+## What's New in This Version (1.2)
+Version 1.1 was never submitted, so this covers everything since 1.0.
 ```
 • Every widget design, color, typeface and frame is now free.
+• Daily reminder: choose a time and your iPhone reminds you to read the Hukamnama.
+• Share the Hukamnama as a picture, in any design, with the opening lines or the full text.
+• The Hukamnama is now on your Lock Screen too.
 • New Compact Hukamnama widget: the opening lines, Ang and date in a smaller size.
 • Hukamnama widgets now find each day's new Hukamnama on their own, even if you don't open the app.
 • More days have a verified Hukamnama, including those from the Vaars.
 • Fixed the medium Hukamnama widget sometimes showing only one short line.
 ```
 
-## In-app purchases (not used in 1.1; kept in case purchases are turned on later)
+## In-app purchases (not used in 1.2; kept in case purchases are turned on later)
 
 | Field | Yearly | Monthly | Lifetime |
 |---|---|---|---|
@@ -103,7 +109,11 @@ NitVaak has no sign-in; everything is available immediately.
 
 2) WIDGETS: Long-press the Home Screen → Edit → Add Widget → NitVaak (Home Screen and Lock Screen widgets). Settings → Widgets → "How to add widgets" has an in-app guide. The Widgets tab (Widget Studio) changes the design of all widgets.
 
-3) PURCHASES: This version has no in-app purchases. Every design is free.
+3) REMINDER: The bell under the Hukamnama on Home turns on one daily local notification. Permission is requested only when the reminder is switched on.
+
+4) SHARING: The share button beside it makes a picture of the Hukamnama. Photos access is add-only and requested only if "Save Image" is chosen.
+
+5) PURCHASES: This version has no in-app purchases. Every design is free.
 
 CONTENT SOURCES: Gurbani text is from the Shabad OS database. The daily Hukamnama, its Punjabi explanation and its English translation are published by SGPC (sgpc.net). Sources and font licenses are credited in Settings → About.
 

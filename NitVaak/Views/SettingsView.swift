@@ -5,11 +5,24 @@ struct SettingsView: View {
     @EnvironmentObject private var preferences: PreferencesService
     @EnvironmentObject private var store: StoreService
     @EnvironmentObject private var router: AppRouter
+    @EnvironmentObject private var reminder: HukamnamaReminder
     @State private var showPremium = false
     @State private var showManageSubscriptions = false
 
     var body: some View {
         Form {
+            Section("Daily Hukamnama") {
+                NavigationLink {
+                    ReminderView()
+                } label: {
+                    LabeledContent {
+                        Text(reminder.isOn ? reminderTime : "Off")
+                    } label: {
+                        Label("Daily reminder", systemImage: "bell")
+                    }
+                }
+            }
+
             Section("Rotation") {
                 FrequencyPicker(selection: $preferences.frequency)
             }
@@ -119,6 +132,11 @@ struct SettingsView: View {
     private var premiumStatusTitle: String {
         guard let plan = store.activePlan else { return "NitVaak Premium is active" }
         return "NitVaak Premium · \(plan.title)"
+    }
+
+    private var reminderTime: String {
+        Calendar.current.date(bySettingHour: reminder.minutes / 60, minute: reminder.minutes % 60, second: 0, of: .now)?
+            .formatted(date: .omitted, time: .shortened) ?? "On"
     }
 
     private var liveDesign: WidgetDesign {

@@ -7,7 +7,8 @@ import SwiftUI
 /// `design` don't apply here; its color, typeface, frame and alignment do.
 /// Gurbani is only ever shown as whole lines, never cut short with "…".
 struct CompactHukamnamaFace: View {
-    static let title = "ੴ ਹੁਕਮਨਾਮਾ ਸਾਹਿਬ"
+    /// The extra thin space keeps the long stroke of ੴ clear of the next word.
+    static let title = "ੴ \u{2009}ਹੁਕਮਨਾਮਾ ਸਾਹਿਬ"
     static let invocation = "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ"
 
     let design: WidgetDesign
@@ -99,6 +100,19 @@ struct CompactHukamnamaFace: View {
         return date.formatted(style)
     }
 
+    static func shortFormat(_ date: Date) -> String {
+        var style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        style.timeZone = HukamnamaDay.timeZone
+        return date.formatted(style)
+    }
+
+    /// Keeps a closing ॥ (and its verse number) on the same row as the last word.
+    static func keepingEndMarks(_ line: String) -> String {
+        line.replacingOccurrences(of: " ॥", with: "\u{00A0}॥")
+            // ॥੨੧॥੧॥ stays in one piece too; the joiner is invisible.
+            .replacingOccurrences(of: "॥(?=[੦-੯])", with: "॥\u{2060}", options: .regularExpression)
+    }
+
     struct Layout: Hashable {
         let text: String
         let pointSize: CGFloat
@@ -111,8 +125,7 @@ struct CompactHukamnamaFace: View {
     static func layouts(for lines: [String], size: WidgetFaceSize) -> [Layout] {
         let readable: [CGFloat] = size == .small ? [14, 13, 12] : [15, 14, 13, 12]
         let smaller: [CGFloat] = [11, 10]
-        // Keeps a closing ॥ (and its verse number) on the same row as the last word.
-        let lines = lines.map { $0.replacingOccurrences(of: " ॥", with: "\u{00A0}॥") }
+        let lines = lines.map(keepingEndMarks)
         var layouts: [Layout] = []
         for count in stride(from: lines.count, through: 1, by: -1) {
             let text = lines.prefix(count).joined(separator: "\n")

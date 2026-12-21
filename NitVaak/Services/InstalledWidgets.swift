@@ -6,6 +6,7 @@ struct InstalledWidgets: Equatable {
     var total = 0
     /// Widgets pinned to their own design in Edit Widget, which ignore Studio.
     var customized = 0
+    /// Full Hukamnama widgets on the Home Screen; Lock Screen ones don't count.
     var hukamnama = 0
     var compactHukamnama = 0
 
@@ -24,7 +25,9 @@ struct InstalledWidgets: Equatable {
         for info in infos {
             guard let choice = designChoice(of: info) else { continue }
             summary.total += 1
-            if info.kind == SharedConstants.hukamnamaWidgetKind { summary.hukamnama += 1 }
+            if info.kind == SharedConstants.hukamnamaWidgetKind, [.systemMedium, .systemLarge].contains(info.family) {
+                summary.hukamnama += 1
+            }
             if info.kind == SharedConstants.compactHukamnamaWidgetKind { summary.compactHukamnama += 1 }
             if choice != .studio { summary.customized += 1 }
         }

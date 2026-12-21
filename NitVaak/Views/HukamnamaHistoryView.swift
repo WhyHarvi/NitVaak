@@ -6,6 +6,7 @@ struct HukamnamaHistoryView: View {
     @EnvironmentObject private var historyService: HukamnamaHistoryService
     @EnvironmentObject private var preferences: PreferencesService
     @Query private var favorites: [FavoriteVerse]
+    @State private var sharing: ResolvedHukamnama?
     @State private var visibleMonthKey = String(HukamnamaDay.key(for: .now).prefix(7))
 
     private let maximumDate = HukamnamaDay.nextBoundary(after: HukamnamaDay.date(from: HukamnamaDay.key(for: .now)) ?? .now)
@@ -65,7 +66,7 @@ struct HukamnamaHistoryView: View {
                 let verse = hukamnamaVerse(resolved)
                 ZStack(alignment: .topTrailing) {
                     NavigationLink {
-                        VerseDetailView(verse: verse, title: "Hukamnama Sahib")
+                        VerseDetailView(verse: verse, title: "Hukamnama Sahib", hukamnama: resolved)
                     } label: {
                         GurbaniCard(
                             verse: verse,
@@ -84,14 +85,23 @@ struct HukamnamaHistoryView: View {
                         .padding(18)
                 }
 
-                if let sourceURL = resolved.record.sourceURL {
-                    Link(destination: sourceURL) {
-                        Label("SGPC verified · Official source", systemImage: "checkmark.seal.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(NitVaakTheme.moss)
-                            .frame(minHeight: 44)
+                HStack(spacing: 10) {
+                    if let sourceURL = resolved.record.sourceURL {
+                        Link(destination: sourceURL) {
+                            Label("SGPC verified · Official source", systemImage: "checkmark.seal.fill")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(NitVaakTheme.moss)
+                                .frame(minHeight: 44)
+                        }
+                        .accessibilityHint("Opens the official SGPC webpage")
                     }
-                    .accessibilityHint("Opens the official SGPC webpage")
+                    Spacer(minLength: 0)
+                    HukamnamaActionButton(title: "Share Hukamnama", systemImage: "square.and.arrow.up") {
+                        sharing = resolved
+                    }
+                }
+                .sheet(item: $sharing) { hukamnama in
+                    NavigationStack { HukamnamaShareView(hukamnama: hukamnama) }
                 }
             } else {
                 stateCard

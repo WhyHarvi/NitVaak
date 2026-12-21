@@ -33,7 +33,7 @@ struct WidgetGuideView: View {
                     steps: [
                         "Touch and hold the Lock Screen, then tap **Customize** and choose **Lock Screen**.",
                         "Tap the widget area below the clock.",
-                        "Choose **NitVaak**, then tap **NitVaak** or **Short Gurbani**.",
+                        "Choose **NitVaak**, then swipe to the widget you want: **Today’s Hukamnama**, **NitVaak** or **Short Gurbani**.",
                         "Tap **Done**."
                     ]
                 )
@@ -91,7 +91,7 @@ struct WidgetGuideView: View {
                 icon: "sun.max",
                 title: "Today’s Hukamnama",
                 detail: "The verified daily Hukamnama from Sri Harmandir Sahib",
-                sizes: "Medium · Large"
+                sizes: "Medium · Large · Lock Screen"
             )
             Divider().overlay(NitVaakTheme.hairline).padding(.leading, 58)
             catalogRow(

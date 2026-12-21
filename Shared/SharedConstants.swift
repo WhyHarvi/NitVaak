@@ -15,5 +15,7 @@ enum SharedConstants {
     static let compactHukamnamaWidgetKind = "NitVaakCompactHukamnamaWidget"
     static let translatedVerseWidgetKind = "NitVaakVerseWidget"
     static let hukamnamaBaseURLInfoKey = "NitVaakHukamnamaBaseURL"
+    /// Opens the app on the daily Hukamnama; used by its widgets and reminder.
+    static let hukamnamaLink = URL(string: "nitvaak://hukamnama")!
     static let datasetVersion = "4.8.7"
 }

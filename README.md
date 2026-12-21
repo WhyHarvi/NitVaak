@@ -26,6 +26,9 @@ NitVaak is a local-first iOS app for reading verified Gurbani and keeping select
 - **Daily Hukamnama** — the verified Hukamnama Sahib from Sri Harmandir Sahib, fingerprint-matched against the pinned Shabad OS corpus, with SGPC's Punjabi explanation and English translation.
 - **Rotating Gurbani** — a deterministic rotation of Shabad OS verses on an hourly, three-hour, or daily schedule, plus a short-verse feed for quick reading.
 - **Home Screen & Lock Screen widgets** — small, medium, and large Home Screen widgets, a compact Hukamnama widget, and inline/rectangular Lock Screen widgets, reading from a local App Group cache. The Hukamnama widgets also find each day's new Hukamnama without the app being opened.
+- **Hukamnama on the Lock Screen** — the Hukamnama widget also comes in rectangular and inline Lock Screen sizes.
+- **Daily reminder** — one local notification a day at a chosen time. Permission is requested only when it is switched on; no server or push token is involved.
+- **Share as a picture** — the opening lines or the full Hukamnama in any design, rendered on the phone.
 - **Hukamnama history** — browse previously verified daily Hukamnamas by month.
 - **Favorites** — save verses for quick return, shared with the widgets.
 - **Widget Studio** — a Widgets tab with a live preview and one-tap designs that restyle every widget at once: 10 color themes, 5 Gurmukhi typefaces, 5 frames, and layout options. Every design is free.
@@ -132,7 +135,7 @@ The repository uses the actual Shabad OS 4.8.7 schema:
 
 Stable 4.8.7 stores its verified source in Shabad OS's legacy ASCII encoding. `ShabadOSGurmukhiConverter` is an exact Swift port of the official `gurmukhi-utils` 3.2.2 conversion rules. The repository retains the original source string and exposes converted Unicode to the UI; it does not perform spelling or punctuation correction.
 
-The main app queries small prepared result sets through `GurbaniDatabase` and `GurbaniRepository`. The widget does **not** contain or query the full database. After launch, the app resolves upcoming Shabads and atomically writes small `WidgetTimelinePayload` values to the App Group. If the cache or App Group is unavailable, the widget shows an instruction to open NitVaak and never substitutes fabricated Gurbani.
+The main app queries small prepared result sets through `GurbaniDatabase` and `GurbaniRepository`. After launch, the app resolves upcoming Shabads and atomically writes small `WidgetTimelinePayload` values to the App Group for the widgets. Only the Hukamnama widgets open the database (the app's own bundled copy, read-only), and only to resolve a new Hukamnama. If the cache or App Group is unavailable, the widget shows an instruction to open NitVaak and never substitutes fabricated Gurbani.
 
 ## Hukamnama Architecture
 
@@ -147,7 +150,7 @@ local Shabad OS corpus ← iOS validation/cache ← app + dedicated widget
 
 The Worker in [Backend/HukamnamaWorker](Backend/HukamnamaWorker) polls SGPC's official WordPress API during the Amritsar morning. It extracts the first Gurbani paragraph and Ang, then requires one unique fingerprint match against an index generated from the same pinned Shabad OS 4.8.7 database bundled by the app. Its public JSON contains stable Shabad and line IDs plus SGPC's Punjabi explanation and English translation—not a copied Gurbani body. Failed, missing, or ambiguous matches are recorded but never published.
 
-The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. The saved display-language setting selects Gurmukhi only, Gurmukhi with the Punjabi explanation, or Gurmukhi with the English translation. Only a verified same-day record is cached. The dedicated Hukamnama widget reads a separate App Group cache, makes no network request, follows the same language setting, and never displays yesterday's Hukamnama as today's.
+The iOS app checks the source, date, corpus version, Ang, Shabad ID, line boundaries, and line order before displaying the local Unicode Gurbani. The saved display-language setting selects Gurmukhi only, Gurmukhi with the Punjabi explanation, or Gurmukhi with the English translation. Only a verified same-day record is cached. The Hukamnama widgets read a separate App Group cache, ask the Worker for the day's record when that cache is out of date, follow the same language setting, and never display yesterday's Hukamnama as today's.
 
 The project currently points `NITVAAK_HUKAMNAMA_BASE_URL` at the deployed NitVaak Worker. To use another Cloudflare account or a custom domain, replace that HTTPS origin in `project.yml` and regenerate the Xcode project. An empty value remains a safe offline-development state: the rotating NitVaak card works, while the daily section reports that the service is not configured.
 
@@ -159,7 +162,7 @@ The `NitVaakTests` target covers deterministic rotation boundaries, the real 4.8
 
 - `NitVaak/Data/` — read-only SQLite wrapper, repositories, and corpus source metadata
 - `NitVaak/` — app entry point, views, domain models, and services
-- `NitVaakWidget/` — cache-only WidgetKit configuration, timeline provider, and widget views
+- `NitVaakWidget/` — WidgetKit configuration, timeline provider, and widget views
 - `Shared/` — App Group storage, widget cache models, constants, and deterministic scheduling
 - `NitVaakTests/` — structural SQLite fixture and data-layer tests
 - `project.yml` — all project and target configuration

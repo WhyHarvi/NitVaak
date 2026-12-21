@@ -1,10 +1,28 @@
 import Foundation
 
-/// Decides whether to show the What's New screen: once, after an update, to people
-/// who already used an earlier version. New users never see it.
+/// Decides what the What's New screen shows: once after an update, everything that is
+/// new since the version a person last saw. New users never see it.
 enum WhatsNew {
-    /// Change this when there is something new to announce.
-    static let version = "1.1"
+    enum Item: CaseIterable {
+        case reminder, share, lockScreen
+        case freeDesigns, compactWidget, selfUpdating
+
+        var version: String {
+            switch self {
+            case .reminder, .share, .lockScreen: "1.2"
+            case .freeDesigns, .compactWidget, .selfUpdating: "1.1"
+            }
+        }
+    }
+
+    /// What the sheet opens with, so it can never open before its list is ready.
+    struct Announcement: Identifiable {
+        let id = UUID()
+        let items: [Item]
+    }
+
+    /// The newest version with something to announce.
+    static let version = "1.2"
 
     /// Files every earlier version wrote on its first launch. Must be read before this
     /// launch writes them, so `NitVaakApp` asks as it starts.
@@ -16,7 +34,9 @@ enum WhatsNew {
             || !HukamnamaRecordCache().cachedDateKeys().isEmpty
     }
 
-    static func shouldShow(lastSeen: String, hasUsedAppBefore: Bool) -> Bool {
-        hasUsedAppBefore && lastSeen != version
+    /// `lastSeen` is empty for people coming from 1.0, which had no What's New screen.
+    static func items(lastSeen: String, hasUsedAppBefore: Bool) -> [Item] {
+        guard hasUsedAppBefore else { return [] }
+        return Item.allCases.filter { $0.version.compare(lastSeen, options: .numeric) == .orderedDescending }
     }
 }

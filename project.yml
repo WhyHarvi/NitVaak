@@ -9,8 +9,8 @@ settings:
     SWIFT_VERSION: "5.9"
     DEVELOPMENT_TEAM: "FUG68F5666"
     CODE_SIGN_STYLE: Automatic
-    CURRENT_PROJECT_VERSION: 2
-    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: 3
+    MARKETING_VERSION: "1.2"
 targets:
   NitVaak:
     type: application
@@ -50,6 +50,8 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        # The share sheet offers "Save Image", which needs this.
+        NSPhotoLibraryAddUsageDescription: Saves the Hukamnama picture you made to your photos.
         # Only HTTPS via URLSession — exempt, so App Store Connect skips the export compliance prompt.
         ITSAppUsesNonExemptEncryption: false
         UIApplicationSceneManifest:

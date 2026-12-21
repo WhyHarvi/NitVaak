@@ -32,6 +32,6 @@ private struct CompactHukamnamaWidgetView: View {
             date: entry.hukamnamaDate,
             message: entry.sourceURL == nil ? entry.content.gurmukhi : nil
         )
-        .widgetURL(entry.sourceURL)
+        .widgetURL(SharedConstants.hukamnamaLink)
     }
 }
