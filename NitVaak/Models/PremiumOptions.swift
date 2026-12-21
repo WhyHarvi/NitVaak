@@ -10,9 +10,9 @@ extension Color {
 }
 
 /// Widget background/accent theme. `.classic` and `.paper` are free and follow
-/// the system light/dark appearance; every other case is a premium unlock gated
-/// behind `StoreService.isPremium` and is a deliberately fixed look regardless of
-/// system appearance — that fixed styling is the point of choosing one. Applies to
+/// the system light/dark appearance; every other case is a deliberately fixed look
+/// regardless of system appearance — that fixed styling is the point of choosing
+/// one. All are free while `FeatureFlags.purchasesEnabled` is off. Applies to
 /// widgets only — the main app keeps its own fixed `NitVaakTheme`.
 enum WidgetColorTheme: String, Codable, CaseIterable, Identifiable {
     case classic
@@ -43,7 +43,7 @@ enum WidgetColorTheme: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var isPremium: Bool { self != .classic && self != .paper }
+    var isPremium: Bool { FeatureFlags.purchasesEnabled && self != .classic && self != .paper }
 
     var palette: WidgetThemePalette {
         switch self {
@@ -187,8 +187,8 @@ struct WidgetThemePalette {
     let secondaryText: Color
 }
 
-/// Gurbani display typeface. `.system` and `.notoSerif` are free; the rest are
-/// premium. Every non-system face needs its `.ttf` bundled as an `UIAppFonts`
+/// Gurbani display typeface. All are free while `FeatureFlags.purchasesEnabled` is
+/// off; with it on, only `.system` and `.notoSerif` are. Every non-system face needs its `.ttf` bundled as an `UIAppFonts`
 /// entry in both targets (see project.yml) — iOS ships only one Gurmukhi face
 /// (Mukta Mahee), so `.system` renders as that regardless of design.
 enum GurbaniFontOption: String, Codable, CaseIterable, Identifiable {
@@ -213,7 +213,7 @@ enum GurbaniFontOption: String, Codable, CaseIterable, Identifiable {
     var isPremium: Bool {
         switch self {
         case .system, .notoSerif: false
-        case .tiro, .balooPaaji2, .muktaMahee: true
+        case .tiro, .balooPaaji2, .muktaMahee: FeatureFlags.purchasesEnabled
         }
     }
 
@@ -262,8 +262,8 @@ enum GurbaniFontOption: String, Codable, CaseIterable, Identifiable {
 
 /// Widget layout/decoration style — a border and ornamental treatment drawn
 /// around a widget's content, independent of `WidgetColorTheme` (palette) and
-/// `GurbaniFontOption` (typeface). `.plain` and `.hairline` are free; the
-/// others are premium. `WidgetBackground` and `WidgetFrame` in Shared draw the
+/// `GurbaniFontOption` (typeface). All are free while `FeatureFlags.purchasesEnabled`
+/// is off; with it on, only `.plain` and `.hairline` are. `WidgetBackground` and `WidgetFrame` in Shared draw the
 /// actual decoration — this type just carries the choice.
 enum WidgetFrameStyle: String, Codable, CaseIterable, Identifiable {
     case plain
@@ -284,7 +284,7 @@ enum WidgetFrameStyle: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var isPremium: Bool { self != .plain && self != .hairline }
+    var isPremium: Bool { FeatureFlags.purchasesEnabled && self != .plain && self != .hairline }
 }
 
 /// Horizontal placement of a widget's text. Free.

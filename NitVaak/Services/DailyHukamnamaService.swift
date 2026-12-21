@@ -91,33 +91,11 @@ final class DailyHukamnamaService: ObservableObject {
     private func publish(_ resolved: ResolvedHukamnama, fromCache: Bool) {
         current = resolved
         state = .available(fromCache: fromCache)
-        guard let sourceURL = resolved.record.sourceURL else { return }
-        let selectedLine = RotationService.widgetLine(from: resolved.shabad)
-            ?? resolved.shabad.lines.dropFirst().first
-            ?? resolved.shabad.lines.first
-        guard let selectedLine else { return }
-        let largeLines = RotationService.widgetLines(from: resolved.shabad, limit: 3)
-        let largeExcerpt = (largeLines.isEmpty ? [selectedLine] : largeLines)
-            .map(\.gurmukhi)
-            .joined(separator: "\n")
-        let isToday = HukamnamaDay.key(for: resolved.record.date) == HukamnamaDay.key(for: .now)
-        let payload = HukamnamaWidgetPayload(
-            generatedAt: .now,
-            dateKey: HukamnamaDay.key(for: resolved.record.date),
-            content: WidgetGurbaniPayload(
-                id: resolved.shabad.id,
-                gurmukhi: selectedLine.gurmukhi,
-                ang: resolved.record.ang,
-                sourceLabel: isToday ? "Today’s Hukamnama · SGPC" : "Most Recent Hukamnama · SGPC",
-                largeGurmukhi: largeExcerpt
-            ),
-            sourceURL: sourceURL,
-            punjabiExplanation: resolved.record.punjabiExplanation,
-            englishTranslation: resolved.record.englishTranslation
-        )
+        guard let payload = HukamnamaWidgetPayload(resolved: resolved) else { return }
         do {
             try widgetCache.write(payload)
             WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
+            WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.compactHukamnamaWidgetKind)
         } catch {
             #if DEBUG
             print("NitVaak Hukamnama widget cache unavailable: \(error.localizedDescription)")

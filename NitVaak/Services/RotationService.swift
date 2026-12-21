@@ -100,11 +100,16 @@ final class RotationService: @unchecked Sendable {
     }
 
     /// Selects the shortest intact lines that fit widgets best, then restores
-    /// their original order so a multi-line excerpt reads naturally.
+    /// their original order so a multi-line excerpt reads naturally. The ੴ line above
+    /// many Shabads is never picked: it is short enough to win every time.
     static func widgetLines(from shabad: GurbaniShabad, limit: Int) -> [GurbaniLine] {
         guard limit > 0 else { return [] }
-        let candidates = shabad.lines.dropFirst().filter {
-            !$0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        // The opening line of each entry is its heading; a Hukamnama from a Vaar has several.
+        let headings = Set(Dictionary(grouping: shabad.lines, by: \.shabadID).values.compactMap(\.first?.id))
+        let candidates = shabad.lines.filter {
+            !headings.contains($0.id)
+                && !$0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !$0.gurmukhi.hasPrefix("ੴ")
                 && $0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("॥")
         }
         return candidates.sorted {
@@ -114,6 +119,26 @@ final class RotationService: @unchecked Sendable {
         }
         .prefix(limit)
         .sorted { $0.order < $1.order }
+    }
+
+    /// The first lines of a Hukamnama in their original, unbroken order. Skips the
+    /// heading (its opening line, such as "ਧਨਾਸਰੀ ਮਹਲਾ ੪") and any ੴ line around it,
+    /// which the compact widget shows separately.
+    static func openingLines(
+        from shabad: GurbaniShabad,
+        startingLineID: String?,
+        endingLineID: String?,
+        limit: Int
+    ) -> [GurbaniLine] {
+        let start = shabad.lines.firstIndex { $0.id == startingLineID } ?? shabad.lines.startIndex
+        let end = shabad.lines.lastIndex { $0.id == endingLineID } ?? shabad.lines.endIndex - 1
+        guard limit > 0, start <= end else { return [] }
+        let isInvocation = { (line: GurbaniLine) in line.gurmukhi.hasPrefix("ੴ") }
+        let passage = shabad.lines[start...end].filter {
+            !$0.gurmukhi.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        let body = passage.drop(while: isInvocation).dropFirst().drop(while: isInvocation)
+        return Array((body.isEmpty ? passage[...] : body).prefix(limit))
     }
 
     private static func joinedTranslation(

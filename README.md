@@ -25,10 +25,10 @@ NitVaak is a local-first iOS app for reading verified Gurbani and keeping select
 
 - **Daily Hukamnama** — the verified Hukamnama Sahib from Sri Harmandir Sahib, fingerprint-matched against the pinned Shabad OS corpus, with SGPC's Punjabi explanation and English translation.
 - **Rotating Gurbani** — a deterministic rotation of Shabad OS verses on an hourly, three-hour, or daily schedule, plus a short-verse feed for quick reading.
-- **Home Screen & Lock Screen widgets** — small, medium, and large Home Screen widgets, and inline/rectangular Lock Screen widgets, all reading from a local App Group cache with no network dependency.
+- **Home Screen & Lock Screen widgets** — small, medium, and large Home Screen widgets, a compact Hukamnama widget, and inline/rectangular Lock Screen widgets, reading from a local App Group cache. The Hukamnama widgets also find each day's new Hukamnama without the app being opened.
 - **Hukamnama history** — browse previously verified daily Hukamnamas by month.
 - **Favorites** — save verses for quick return, shared with the widgets.
-- **Widget Studio** — a Widgets tab with a live preview and one-tap designs that restyle every widget at once: 10 color themes, 5 Gurmukhi typefaces, 5 frames, and layout options. Free designs ship alongside a Premium tier for the full set; locked designs can be previewed before unlocking.
+- **Widget Studio** — a Widgets tab with a live preview and one-tap designs that restyle every widget at once: 10 color themes, 5 Gurmukhi typefaces, 5 frames, and layout options. Every design is free.
 - **Widget guide** — an in-app guide to adding Home Screen and Lock Screen widgets, giving one widget its own look, and fixing common issues.
 - **Offline-first** — the full Shabad OS corpus ships as a read-only, integrity-checked SQLite database; no account required.
 

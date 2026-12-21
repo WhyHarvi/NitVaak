@@ -33,6 +33,8 @@ enum RemoteHukamnamaError: LocalizedError, Equatable {
     }
 }
 
+/// Reads `/v2`, which includes Hukamnamas made of several corpus entries. App 1.0 reads
+/// `/v1`, which leaves those out.
 final class RemoteHukamnamaRepository: RemoteHukamnamaRepositoryProtocol, @unchecked Sendable {
     private let baseURL: URL?
     private let session: URLSession
@@ -43,23 +45,23 @@ final class RemoteHukamnamaRepository: RemoteHukamnamaRepositoryProtocol, @unche
     }
 
     func today() async throws -> HukamnamaRecord {
-        try await fetchRecord(path: "v1/hukamnama/today")
+        try await fetchRecord(path: "v2/hukamnama/today")
     }
 
     /// The most recently verified Hukamnama regardless of date — used as a
     /// fallback when nothing is verified for today yet.
     func latest() async throws -> HukamnamaRecord {
-        try await fetchRecord(path: "v1/hukamnama/latest")
+        try await fetchRecord(path: "v2/hukamnama/latest")
     }
 
     func hukamnama(for date: Date) async throws -> HukamnamaRecord {
-        try await fetchRecord(path: "v1/hukamnama/\(HukamnamaDay.key(for: date))")
+        try await fetchRecord(path: "v2/hukamnama/\(HukamnamaDay.key(for: date))")
     }
 
     func availableDates(inMonth monthKey: String) async throws -> Set<String> {
         guard let baseURL else { throw RemoteHukamnamaError.endpointNotConfigured }
         guard baseURL.scheme?.lowercased() == "https" else { throw RemoteHukamnamaError.insecureEndpoint }
-        var components = URLComponents(url: baseURL.appending(path: "v1/hukamnama/available"), resolvingAgainstBaseURL: false)
+        var components = URLComponents(url: baseURL.appending(path: "v2/hukamnama/available"), resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "month", value: monthKey)]
         guard let url = components?.url else { throw RemoteHukamnamaError.invalidResponse }
         var request = URLRequest(url: url)

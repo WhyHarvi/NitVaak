@@ -48,6 +48,25 @@ final class WidgetDesignTests: XCTestCase {
         XCTAssertFalse(design.showsReference)
     }
 
+    #if !PURCHASES_ENABLED
+    /// While purchases are off, nothing may be locked or quietly swapped for
+    /// Classic — in Studio, or by a widget reading the shared settings.
+    func testEveryDesignIsFreeAndRendersInFull() {
+        let (storage, _) = makeStorage()
+        storage.isPremium = false
+
+        XCTAssertFalse(WidgetColorTheme.allCases.contains(where: \.isPremium))
+        XCTAssertFalse(GurbaniFontOption.allCases.contains(where: \.isPremium))
+        XCTAssertFalse(WidgetFrameStyle.allCases.contains(where: \.isPremium))
+        for preset in WidgetDesignPreset.allCases {
+            storage.widgetDesign = preset.design
+            XCTAssertEqual(storage.effectiveWidgetDesign, preset.design)
+            XCTAssertEqual(WidgetDesignChoice(rawValue: preset.rawValue)?.resolved(using: storage), preset.design)
+        }
+    }
+    #endif
+
+    #if PURCHASES_ENABLED
     func testWithoutPremiumOnlyPremiumPartsFallBack() {
         let design = WidgetDesign(
             colorTheme: .darbar,
@@ -82,6 +101,7 @@ final class WidgetDesignTests: XCTestCase {
         storage.isPremium = true
         XCTAssertEqual(storage.effectiveWidgetDesign, WidgetDesignPreset.darbar.design)
     }
+    #endif
 
     func testFreePresetsNeedNoPremium() {
         XCTAssertFalse(WidgetDesignPreset.classic.isPremium)
@@ -116,6 +136,7 @@ final class WidgetDesignTests: XCTestCase {
 
         XCTAssertEqual(WidgetDesignChoice.studio.resolved(using: storage), WidgetDesignPreset.paper.design)
         XCTAssertEqual(WidgetDesignChoice.quiet.resolved(using: storage), WidgetDesignPreset.quiet.design)
+        #if PURCHASES_ENABLED
         XCTAssertFalse(
             WidgetDesignChoice.midnight.resolved(using: storage).requiresPremium,
             "a premium preset pinned to one widget must not render without the entitlement"
@@ -123,6 +144,7 @@ final class WidgetDesignTests: XCTestCase {
 
         storage.isPremium = true
         XCTAssertEqual(WidgetDesignChoice.midnight.resolved(using: storage), WidgetDesignPreset.midnight.design)
+        #endif
     }
 }
 

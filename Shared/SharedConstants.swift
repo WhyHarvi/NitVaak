@@ -12,6 +12,7 @@ enum SharedConstants {
     static let shortGurbaniWidgetCacheFilename = "short-gurbani-widget.json"
     static let widgetKind = "NitVaakWidget"
     static let hukamnamaWidgetKind = "NitVaakHukamnamaWidget"
+    static let compactHukamnamaWidgetKind = "NitVaakCompactHukamnamaWidget"
     static let translatedVerseWidgetKind = "NitVaakVerseWidget"
     static let hukamnamaBaseURLInfoKey = "NitVaakHukamnamaBaseURL"
     static let datasetVersion = "4.8.7"

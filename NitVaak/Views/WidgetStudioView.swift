@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One place to design every NitVaak widget: tap a design and every widget set
 /// to "My Studio Design" restyles within seconds — no Home Screen editing.
-/// Locked Premium designs can be previewed here before unlocking.
+/// If purchases are ever enabled, locked designs can be previewed before unlocking.
 struct WidgetStudioView: View {
     @EnvironmentObject private var preferences: PreferencesService
     @EnvironmentObject private var store: StoreService
@@ -16,6 +16,7 @@ struct WidgetStudioView: View {
     @State private var confirmation: String?
     @State private var applyCount = 0
     @State private var showPremium = false
+    @AppStorage("hasDismissedCompactSuggestion") private var hasDismissedCompactSuggestion = false
 
     /// What the widgets render right now.
     private var liveDesign: WidgetDesign { preferences.design.available(isPremium: store.isPremium) }
@@ -26,6 +27,9 @@ struct WidgetStudioView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 previewSection
+                if installed?.couldTryCompactHukamnama == true, !hasDismissedCompactSuggestion {
+                    compactSuggestion
+                }
                 designsSection
                 fineTuneSection
                 yourWidgetsSection
@@ -191,6 +195,51 @@ struct WidgetStudioView: View {
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(NitVaakTheme.secondaryInk)
+        }
+    }
+
+    // MARK: Suggestion
+
+    /// For people who added the full Hukamnama widget before the compact one existed.
+    private var compactSuggestion: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "rectangle.compress.vertical")
+                .font(.title3)
+                .foregroundStyle(NitVaakTheme.moss)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Try the compact Hukamnama widget")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.ink)
+                Text("The opening lines, Ang and date in a smaller space than the one on your Home Screen.")
+                    .font(.caption)
+                    .foregroundStyle(NitVaakTheme.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Show me how") { router.isShowingWidgetGuide = true }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.moss)
+                    .frame(minHeight: 36)
+                    .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+            Button {
+                withAnimation(.snappy) { hasDismissedCompactSuggestion = true }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(NitVaakTheme.secondaryInk)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss suggestion")
+        }
+        .padding(16)
+        .background(NitVaakTheme.cardSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(NitVaakTheme.hairline, lineWidth: 0.75)
         }
     }
 

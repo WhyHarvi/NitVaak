@@ -4,6 +4,8 @@ protocol GurbaniRepositoryProtocol: Sendable {
     func line(id: String) throws -> GurbaniLine?
     func shabad(id: String) throws -> GurbaniShabad?
     func shabadContaining(lineID: String) throws -> GurbaniShabad?
+    /// Consecutive lines in scripture order, or none if there are more than `limit`.
+    func lines(from startLineID: String, through endLineID: String, limit: Int) throws -> [GurbaniLine]
     func lines(onAng ang: Int) throws -> [GurbaniLine]
     func shabads(onAng ang: Int) throws -> [GurbaniShabad]
     func totalShabadCount() throws -> Int
@@ -64,6 +66,15 @@ final class GurbaniRepository: GurbaniRepositoryProtocol, @unchecked Sendable {
             transform: { $0.string(at: 0) }
         ).first ?? nil else { return nil }
         return try shabad(id: shabadID)
+    }
+
+    func lines(from startLineID: String, through endLineID: String, limit: Int) throws -> [GurbaniLine] {
+        guard let start = try line(id: startLineID), let end = try line(id: endLineID),
+              start.order <= end.order, end.order - start.order < limit else { return [] }
+        return try lineRows(
+            whereClause: "lines.order_id BETWEEN ? AND ? AND sources.name_english = ?",
+            bindings: [.integer(start.order), .integer(end.order), .text(sourceName)]
+        )
     }
 
     func lines(onAng ang: Int) throws -> [GurbaniLine] {

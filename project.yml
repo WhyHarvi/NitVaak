@@ -9,8 +9,8 @@ settings:
     SWIFT_VERSION: "5.9"
     DEVELOPMENT_TEAM: "FUG68F5666"
     CODE_SIGN_STYLE: Automatic
-    CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: 1.0
+    CURRENT_PROJECT_VERSION: 2
+    MARKETING_VERSION: "1.1"
 targets:
   NitVaak:
     type: application
@@ -43,6 +43,8 @@ targets:
       path: Build/NitVaak-Info.plist
       properties:
         CFBundleDisplayName: NitVaak
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -101,6 +103,17 @@ targets:
       - path: Shared
       - path: NitVaak/Models/WidgetPreferences.swift
       - path: NitVaak/Models/PremiumOptions.swift
+      # Lets the Hukamnama widgets fetch and resolve a new Hukamnama on their own.
+      - path: NitVaak/Models/GurbaniLine.swift
+      - path: NitVaak/Models/GurbaniShabad.swift
+      - path: NitVaak/Models/HukamnamaRecord.swift
+      - path: NitVaak/Data/Database
+      - path: NitVaak/Data/Repositories/GurbaniRepository.swift
+      - path: NitVaak/Data/Repositories/HukamnamaRepository.swift
+      - path: NitVaak/Data/Repositories/RemoteHukamnamaRepository.swift
+      - path: NitVaak/Services/HukamnamaService.swift
+      - path: NitVaak/Services/HukamnamaWidgetUpdater.swift
+      - path: NitVaak/Services/RotationService.swift
       - path: NitVaak/Resources/Fonts
         buildPhase: resources
       - path: NitVaak/Resources/short_gurbani.json
@@ -112,10 +125,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
+        NITVAAK_HUKAMNAMA_BASE_URL: "https://nitvaak-hukamnama.harvicustom.workers.dev"
     info:
       path: Build/NitVaakWidget-Info.plist
       properties:
         CFBundleDisplayName: NitVaak
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NitVaakHukamnamaBaseURL: $(NITVAAK_HUKAMNAMA_BASE_URL)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         UIAppFonts:
@@ -128,6 +145,8 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.harvi.NitVaak.shared
+    dependencies:
+      - sdk: libsqlite3.tbd
   NitVaakTests:
     type: bundle.unit-test
     platform: iOS

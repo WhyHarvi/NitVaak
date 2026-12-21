@@ -50,7 +50,7 @@ final class GurbaniWidgetStore: @unchecked Sendable {
         guard let cacheURL else { throw WidgetContentCacheError.appGroupUnavailable }
         try JSONEncoder().encode(entries).write(
             to: cacheURL,
-            options: [.atomic, .completeFileProtectionUnlessOpen]
+            options: [.atomic, .widgetReadable]
         )
     }
 

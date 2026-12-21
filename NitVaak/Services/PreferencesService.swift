@@ -44,6 +44,7 @@ final class PreferencesService: ObservableObject {
         storage.widgetDesign = design
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.compactHukamnamaWidgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.translatedVerseWidgetKind)
     }
 }

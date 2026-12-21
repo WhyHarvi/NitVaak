@@ -6,8 +6,12 @@ struct InstalledWidgets: Equatable {
     var total = 0
     /// Widgets pinned to their own design in Edit Widget, which ignore Studio.
     var customized = 0
+    var hukamnama = 0
+    var compactHukamnama = 0
 
     var followingStudio: Int { total - customized }
+    /// Has the full Hukamnama widget but hasn't tried the compact one.
+    var couldTryCompactHukamnama: Bool { hukamnama > 0 && compactHukamnama == 0 }
 
     /// Nil when WidgetKit can't report configurations.
     static func load() async -> InstalledWidgets? {
@@ -20,6 +24,8 @@ struct InstalledWidgets: Equatable {
         for info in infos {
             guard let choice = designChoice(of: info) else { continue }
             summary.total += 1
+            if info.kind == SharedConstants.hukamnamaWidgetKind { summary.hukamnama += 1 }
+            if info.kind == SharedConstants.compactHukamnamaWidgetKind { summary.compactHukamnama += 1 }
             if choice != .studio { summary.customized += 1 }
         }
         return summary
@@ -30,7 +36,7 @@ struct InstalledWidgets: Equatable {
         switch info.kind {
         case SharedConstants.widgetKind:
             info.widgetConfigurationIntent(of: NitVaakConfigurationIntent.self)?.design ?? .studio
-        case SharedConstants.hukamnamaWidgetKind:
+        case SharedConstants.hukamnamaWidgetKind, SharedConstants.compactHukamnamaWidgetKind:
             info.widgetConfigurationIntent(of: HukamnamaConfigurationIntent.self)?.design ?? .studio
         case SharedConstants.translatedVerseWidgetKind:
             info.widgetConfigurationIntent(of: ShortGurbaniConfigurationIntent.self)?.design ?? .studio

@@ -1,5 +1,18 @@
 import Foundation
 
+/// Switch for in-app purchases. Off: every design, typeface and frame is free and
+/// no payment screen is shown. Turning it on (add `PURCHASES_ENABLED` to
+/// SWIFT_ACTIVE_COMPILATION_CONDITIONS for the app, widget and test targets in
+/// project.yml, then rerun xcodegen) locks the former Premium options again,
+/// including for people already using them for free.
+enum FeatureFlags {
+    #if PURCHASES_ENABLED
+    static let purchasesEnabled = true
+    #else
+    static let purchasesEnabled = false
+    #endif
+}
+
 /// Everything that decides how a Home Screen widget looks. The app-wide design is
 /// edited in Widget Studio and stored in `SharedStorage.widgetDesign`; every widget
 /// whose Design is "My Studio Design" renders it.

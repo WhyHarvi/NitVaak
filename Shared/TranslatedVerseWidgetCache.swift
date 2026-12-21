@@ -20,7 +20,7 @@ final class TranslatedVerseWidgetCache {
             throw WidgetContentCacheError.invalidPayload
         }
         guard let fileURL else { throw WidgetContentCacheError.appGroupUnavailable }
-        try encoder.encode(payload).write(to: fileURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+        try encoder.encode(payload).write(to: fileURL, options: [.atomic, .widgetReadable])
     }
 
     func read() throws -> TranslatedVerseWidgetPayload {

@@ -34,5 +34,6 @@ final class FavoriteVerse {
         SharedStorage.shared.favoriteSourceIDs = sharedIDs
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.compactHukamnamaWidgetKind)
     }
 }

@@ -67,6 +67,7 @@ final class StoreService: ObservableObject {
     init(storage: SharedStorage = .shared) {
         self.storage = storage
         self.isPremium = storage.isPremium
+        guard FeatureFlags.purchasesEnabled else { return }
         transactionListenerTask = Task { [weak self] in
             await self?.observeTransactionUpdates()
         }
@@ -171,5 +172,6 @@ final class StoreService: ObservableObject {
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.widgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.translatedVerseWidgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.hukamnamaWidgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConstants.compactHukamnamaWidgetKind)
     }
 }

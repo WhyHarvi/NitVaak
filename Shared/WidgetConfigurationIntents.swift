@@ -13,14 +13,14 @@ enum WidgetDesignChoice: String, AppEnum {
         .classic: "Classic",
         .paper: "Paper",
         .quiet: "Quiet",
-        .darbar: "Darbar · Premium",
-        .amritVela: "Amrit Vela · Premium",
-        .midnight: "Midnight · Premium",
-        .ivoryGold: "Ivory & Gold · Premium",
-        .kesri: "Kesri · Premium",
-        .neela: "Neela · Premium",
-        .sarovar: "Sarovar · Premium",
-        .duskRose: "Dusk Rose · Premium"
+        .darbar: "Darbar",
+        .amritVela: "Amrit Vela",
+        .midnight: "Midnight",
+        .ivoryGold: "Ivory & Gold",
+        .kesri: "Kesri",
+        .neela: "Neela",
+        .sarovar: "Sarovar",
+        .duskRose: "Dusk Rose"
     ]
 
     var preset: WidgetDesignPreset? { WidgetDesignPreset(rawValue: rawValue) }

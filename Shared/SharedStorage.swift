@@ -1,5 +1,11 @@
 import Foundation
 
+extension Data.WritingOptions {
+    /// Widgets redraw while the phone is locked, so their files must stay readable then.
+    /// They hold only published Gurbani.
+    static let widgetReadable: Data.WritingOptions = .completeFileProtectionUntilFirstUserAuthentication
+}
+
 final class SharedStorage {
     static let shared = SharedStorage()
 

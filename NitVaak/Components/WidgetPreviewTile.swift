@@ -139,3 +139,26 @@ extension View {
             .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
     }
 }
+
+/// The small Compact Hukamnama widget drawn in-app, at its real point size.
+struct CompactHukamnamaTile: View {
+    let design: WidgetDesign
+    let payload: HukamnamaWidgetPayload
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let size = WidgetFaceSize.small.previewSize
+        CompactHukamnamaFace(
+            design: design,
+            size: .small,
+            lines: payload.compactLines,
+            ang: payload.content.ang,
+            date: HukamnamaDay.date(from: payload.dateKey)
+        )
+        .padding(16)
+        .frame(width: size.width, height: size.height)
+        .background { WidgetBackground(design: design) }
+        .clipShape(shape)
+        .containerShape(shape)
+    }
+}

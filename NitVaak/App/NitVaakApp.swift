@@ -9,10 +9,16 @@ struct NitVaakApp: App {
     @StateObject private var preferencesService = PreferencesService()
     @StateObject private var storeService = StoreService()
     @StateObject private var router = AppRouter()
+    private let hasUsedAppBefore: Bool
+
+    init() {
+        // Asked before any service writes the files this looks for.
+        hasUsedAppBefore = WhatsNew.hasUsedAppBefore()
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(hasUsedAppBefore: hasUsedAppBefore)
                 .environmentObject(gurbaniService)
                 .environmentObject(dailyHukamnamaService)
                 .environmentObject(hukamnamaHistoryService)
@@ -25,8 +31,12 @@ struct NitVaakApp: App {
 }
 
 private struct RootView: View {
+    let hasUsedAppBefore: Bool
+
     @State private var linkedVerse: GurbaniVerse?
     @State private var isShowingLaunchPaywall = false
+    @State private var isShowingWhatsNew = false
+    @AppStorage("lastSeenWhatsNew") private var lastSeenWhatsNew = ""
     /// Set the first time the app opens, so the Premium sheet is offered exactly once.
     @AppStorage("hasSeenLaunchPaywall") private var hasSeenLaunchPaywall = false
     @EnvironmentObject private var gurbaniService: GurbaniService
@@ -71,12 +81,46 @@ private struct RootView: View {
             NavigationStack { PremiumView(showsContinueFree: true) }
         }
         .task(showLaunchPaywallIfNeeded)
+        .task { await showWhatsNewIfNeeded() }
+        .background {
+            // On its own view: only one sheet can be attached to the TabView.
+            Color.clear.sheet(isPresented: $isShowingWhatsNew) {
+                NavigationStack {
+                    WhatsNewView(
+                        openStudio: { router.openWidgetStudio() },
+                        openGuide: { openAfterDismissal { router.openWidgetGuide() } }
+                    )
+                }
+            }
+        }
+    }
+
+    /// Waits a moment so a link that opened the app goes first; What's New then waits
+    /// for the next launch.
+    private func showWhatsNewIfNeeded() async {
+        guard WhatsNew.shouldShow(lastSeen: lastSeenWhatsNew, hasUsedAppBefore: hasUsedAppBefore) else {
+            lastSeenWhatsNew = WhatsNew.version
+            return
+        }
+        try? await Task.sleep(for: .seconds(0.8))
+        guard !Task.isCancelled, linkedVerse == nil, router.selectedTab == .home,
+              !router.isShowingWidgetGuide, !isShowingLaunchPaywall else { return }
+        lastSeenWhatsNew = WhatsNew.version
+        isShowingWhatsNew = true
+    }
+
+    /// The guide is a sheet too, so What's New has to finish closing first.
+    private func openAfterDismissal(_ action: @escaping @MainActor () -> Void) {
+        Task {
+            try? await Task.sleep(for: .seconds(0.6))
+            action()
+        }
     }
 
     /// Offers Premium once, on the very first launch. Marked as seen before showing,
     /// so quitting the app mid-sheet doesn't bring it back.
     private func showLaunchPaywallIfNeeded() {
-        guard !hasSeenLaunchPaywall else { return }
+        guard FeatureFlags.purchasesEnabled, !hasSeenLaunchPaywall else { return }
         hasSeenLaunchPaywall = true
         guard !store.isPremium, linkedVerse == nil else { return }
         isShowingLaunchPaywall = true
@@ -84,6 +128,7 @@ private struct RootView: View {
 
     private func openDeepLink(_ url: URL) {
         guard url.scheme == "nitvaak" else { return }
+        isShowingWhatsNew = false
         if url.host == "widgets" {
             if url.pathComponents.dropFirst().first == "guide" {
                 router.openWidgetGuide()

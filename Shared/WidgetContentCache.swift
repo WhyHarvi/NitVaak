@@ -31,7 +31,7 @@ final class WidgetContentCache {
         guard !payload.entries.isEmpty else { throw WidgetContentCacheError.invalidPayload }
         guard let fileURL else { throw WidgetContentCacheError.appGroupUnavailable }
         let data = try encoder.encode(payload)
-        try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+        try data.write(to: fileURL, options: [.atomic, .widgetReadable])
     }
 
     func read() throws -> WidgetTimelinePayload {

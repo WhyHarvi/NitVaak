@@ -9,7 +9,7 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
 
     func testVerifiedResponseMapsToStableReferences() async throws {
         TestURLProtocol.handler = { request in
-            XCTAssertEqual(request.url?.path, "/v1/hukamnama/today")
+            XCTAssertEqual(request.url?.path, "/v2/hukamnama/today")
             return (200, Self.payload(datasetVersion: SharedConstants.datasetVersion))
         }
         let record = try await repository().today()
@@ -44,7 +44,7 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
 
     func testLatestRequestsTheLatestEndpoint() async throws {
         TestURLProtocol.handler = { request in
-            XCTAssertEqual(request.url?.path, "/v1/hukamnama/latest")
+            XCTAssertEqual(request.url?.path, "/v2/hukamnama/latest")
             return (200, Self.payload(datasetVersion: SharedConstants.datasetVersion))
         }
         let record = try await repository().latest()
@@ -53,7 +53,7 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
 
     func testHukamnamaForDateRequestsThatSpecificDate() async throws {
         TestURLProtocol.handler = { request in
-            XCTAssertEqual(request.url?.path, "/v1/hukamnama/2026-08-31")
+            XCTAssertEqual(request.url?.path, "/v2/hukamnama/2026-08-31")
             return (200, Self.payload(datasetVersion: SharedConstants.datasetVersion))
         }
         let date = try XCTUnwrap(HukamnamaDay.date(from: "2026-08-31"))
@@ -63,7 +63,7 @@ final class RemoteHukamnamaRepositoryTests: XCTestCase {
 
     func testAvailableDatesDecodesTheDateList() async throws {
         TestURLProtocol.handler = { request in
-            XCTAssertEqual(request.url?.path, "/v1/hukamnama/available")
+            XCTAssertEqual(request.url?.path, "/v2/hukamnama/available")
             XCTAssertTrue(request.url?.query?.contains("month=2026-09") ?? false)
             return (200, Data("""
             { "month": "2026-09", "dates": ["2026-09-01", "2026-09-02"] }

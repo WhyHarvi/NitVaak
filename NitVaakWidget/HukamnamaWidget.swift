@@ -10,6 +10,9 @@ struct HukamnamaEntry: TimelineEntry {
     let displayLanguage: DisplayLanguage
     let meaning: String?
     let design: WidgetDesign
+    /// For the compact widget; empty until a Hukamnama has been loaded.
+    var openingLines: [String] = []
+    var hukamnamaDate: Date? = nil
 }
 
 struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
@@ -18,6 +21,7 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
 
     private let cache = HukamnamaWidgetCache()
     private let storage = SharedStorage.shared
+    private let updater = HukamnamaWidgetUpdater(extensionBundle: .main)
 
     func placeholder(in context: Context) -> HukamnamaEntry {
         fallbackEntry(at: .now, design: storage.effectiveWidgetDesign)
@@ -27,7 +31,7 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
         for configuration: HukamnamaConfigurationIntent,
         in context: Context
     ) async -> HukamnamaEntry {
-        entry(at: .now, design: configuration.design.resolved(using: storage))
+        entry(at: .now, payload: try? cache.read(), design: configuration.design.resolved(using: storage))
     }
 
     func timeline(
@@ -35,14 +39,22 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
         in context: Context
     ) async -> Timeline<HukamnamaEntry> {
         let now = Date()
+        let design = configuration.design.resolved(using: storage)
+        let payload = await updater.update(try? cache.read(), cache: cache, now: now)
+        let hasToday = payload?.dateKey == HukamnamaDay.key(for: now)
+        var entries = [entry(at: now, payload: payload, design: design)]
+        if hasToday {
+            // From midnight in Amritsar this is no longer today's Hukamnama.
+            entries.append(entry(at: HukamnamaDay.nextBoundary(after: now), payload: payload, design: design))
+        }
         return Timeline(
-            entries: [entry(at: now, design: configuration.design.resolved(using: storage))],
-            policy: .after(HukamnamaDay.nextBoundary(after: now))
+            entries: entries,
+            policy: .after(HukamnamaRefreshSchedule.nextCheck(after: now, hasToday: hasToday))
         )
     }
 
-    private func entry(at date: Date, design: WidgetDesign) -> HukamnamaEntry {
-        guard let payload = try? cache.read() else {
+    private func entry(at date: Date, payload: HukamnamaWidgetPayload?, design: WidgetDesign) -> HukamnamaEntry {
+        guard let payload else {
             return fallbackEntry(at: date, design: design)
         }
         return HukamnamaEntry(
@@ -52,7 +64,9 @@ struct HukamnamaTimelineProvider: AppIntentTimelineProvider {
             isVerifiedForToday: payload.dateKey == HukamnamaDay.key(for: date),
             displayLanguage: storage.displayLanguage,
             meaning: meaning(from: payload, language: storage.displayLanguage),
-            design: design
+            design: design,
+            openingLines: payload.compactLines,
+            hukamnamaDate: HukamnamaDay.date(from: payload.dateKey)
         )
     }
 

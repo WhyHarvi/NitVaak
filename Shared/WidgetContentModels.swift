@@ -81,6 +81,9 @@ struct HukamnamaWidgetPayload: Codable, Hashable {
     let sourceURL: URL
     let punjabiExplanation: String?
     let englishTranslation: String?
+    /// Consecutive lines from the start of the Hukamnama, after its heading. Nil in
+    /// a cache written before the compact widget existed.
+    let openingLines: [String]?
 
     init(
         generatedAt: Date,
@@ -88,7 +91,8 @@ struct HukamnamaWidgetPayload: Codable, Hashable {
         content: WidgetGurbaniPayload,
         sourceURL: URL,
         punjabiExplanation: String? = nil,
-        englishTranslation: String? = nil
+        englishTranslation: String? = nil,
+        openingLines: [String]? = nil
     ) {
         self.generatedAt = generatedAt
         self.dateKey = dateKey
@@ -96,5 +100,16 @@ struct HukamnamaWidgetPayload: Codable, Hashable {
         self.sourceURL = sourceURL
         self.punjabiExplanation = punjabiExplanation
         self.englishTranslation = englishTranslation
+        self.openingLines = openingLines
+    }
+
+    /// What the compact widget shows. An older cache falls back to the excerpt it
+    /// does have, without ੴ lines because the widget shows its own.
+    var compactLines: [String] {
+        if let openingLines, !openingLines.isEmpty { return openingLines }
+        let excerpt = (content.largeGurmukhi ?? content.gurmukhi)
+            .components(separatedBy: "\n")
+            .filter { !$0.isEmpty && !$0.hasPrefix("ੴ") }
+        return excerpt.isEmpty ? [content.gurmukhi] : excerpt
     }
 }

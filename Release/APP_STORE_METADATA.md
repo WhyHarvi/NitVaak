@@ -1,4 +1,4 @@
-# NitVaak 1.0 — App Store Connect metadata (copy-ready)
+# NitVaak 1.1 — App Store Connect metadata (copy-ready)
 
 Character counts are checked against Apple's limits. Paste each block into the matching App Store Connect field.
 
@@ -32,12 +32,13 @@ Today's Hukamnama from Sri Harmandir Sahib, verified line by line, and a word of
 NitVaak (ਨਿਤ ਵਾਕ, "the daily word") keeps Gurbani with you throughout the day: on your Home Screen, on your Lock Screen, and in a calm, distraction-free place to read.
 
 DAILY HUKAMNAMA, VERIFIED
-Every morning NitVaak brings you the Hukamnama Sahib from Sri Harmandir Sahib. Before it appears, every line is matched against the Shabad OS Gurbani database built into the app, so what you read is exactly what was published. Read it in Gurmukhi alone, or with SGPC's Punjabi explanation or English translation.
+Every morning NitVaak brings you the Hukamnama Sahib from Sri Harmandir Sahib. Before it appears, it is matched line by line to the Shabad OS Gurbani database built into the app, and that is the text you read. Read it in Gurmukhi alone, or with SGPC's Punjabi explanation or English translation.
 
 GURBANI ON YOUR HOME SCREEN AND LOCK SCREEN
 • Small, medium and large Home Screen widgets
 • Lock Screen widgets for a moment of Gurbani each time you pick up your phone
-• A dedicated Hukamnama widget and a translated-verse widget
+• Hukamnama widgets, including a compact one with the opening lines, Ang and date
+• A translated-verse widget
 • Choose a new verse every hour, every three hours, or once a day
 
 READ, SAVE AND RETURN
@@ -48,19 +49,25 @@ READ, SAVE AND RETURN
 PRIVATE AND OFFLINE
 No account. No ads. No tracking. The complete Gurbani text is built into the app, so reading and widgets work without a connection.
 
-NITVAAK PREMIUM
-Gurbani and the daily Hukamnama are free for everyone. Premium lets you personalize how Gurbani appears:
-• Every widget design, including Darbar, Amrit Vela, Midnight, and Ivory & Gold
-• Gurbani typefaces: Tiro Gurmukhi, Baloo Paaji and Mukta Mahee
-• Ornamental widget frames: Framed, Illuminated and Manuscript
-
-Premium is available as a yearly or monthly auto-renewable subscription, or as a one-time Lifetime purchase. Payment is charged to your Apple Account when you confirm the purchase. A subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it at any time in your Apple Account settings.
+FREE, WITH EVERY DESIGN INCLUDED
+• 11 widget designs, including Darbar, Amrit Vela, Midnight, and Ivory & Gold
+• 10 colors, 5 Gurmukhi typefaces and 5 frames
+No subscription and no in-app purchases.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://whyharvi.github.io/NitVaak/privacy/
 ```
 
-## In-app purchases
+## What's New in This Version (1.1)
+```
+• Every widget design, color, typeface and frame is now free.
+• New Compact Hukamnama widget: the opening lines, Ang and date in a smaller size.
+• Hukamnama widgets now find each day's new Hukamnama on their own, even if you don't open the app.
+• More days have a verified Hukamnama, including those from the Vaars.
+• Fixed the medium Hukamnama widget sometimes showing only one short line.
+```
+
+## In-app purchases (not used in 1.1; kept in case purchases are turned on later)
 
 | Field | Yearly | Monthly | Lifetime |
 |---|---|---|---|
@@ -92,11 +99,11 @@ Privacy Policy: https://whyharvi.github.io/NitVaak/privacy/
 ```
 NitVaak has no sign-in; everything is available immediately.
 
-1) HOME: Shows today's Hukamnama Sahib from Sri Harmandir Sahib. It is published each morning in Amritsar (roughly 4:30–9:00 AM IST). Our server only releases it after verifying every line against the Shabad OS Gurbani database bundled in the app. If today's has not been verified yet when you test, the app intentionally shows the most recent verified Hukamnama, labelled "Most Recent Hukamnama". We never display unverified scripture.
+1) HOME: Shows today's Hukamnama Sahib from Sri Harmandir Sahib. It is published each morning in Amritsar (roughly 4:30–9:00 AM IST). Our server only releases it after matching it line by line to the Shabad OS Gurbani database bundled in the app (SGPC's spelling may differ slightly in one phrase); the app always shows the Shabad OS text. If today's has not been verified yet when you test, the app intentionally shows the most recent verified Hukamnama, labelled "Most Recent Hukamnama". We never display unverified scripture.
 
 2) WIDGETS: Long-press the Home Screen → Edit → Add Widget → NitVaak (Home Screen and Lock Screen widgets). Settings → Widgets → "How to add widgets" has an in-app guide. The Widgets tab (Widget Studio) changes the design of all widgets.
 
-3) PREMIUM: Settings → Premium → Unlock Premium, or tap any locked design in the Widgets tab. There are three products: Yearly and Monthly auto-renewable subscriptions (same subscription group) and a Lifetime non-consumable. Restore Purchases is on the paywall and in Settings; Manage Subscription appears in Settings for subscribers.
+3) PURCHASES: This version has no in-app purchases. Every design is free.
 
 CONTENT SOURCES: Gurbani text is from the Shabad OS database. The daily Hukamnama, its Punjabi explanation and its English translation are published by SGPC (sgpc.net). Sources and font licenses are credited in Settings → About.
 
@@ -110,4 +117,4 @@ Captions go in the image, above the device. Keep them short.
 3. **"On your Lock Screen"**: Lock Screen with the rectangular widget.
 4. **"Design your widgets"**: the Widget Studio grid of designs.
 5. **"Every past Hukamnama"**: the History calendar.
-6. **"Make it yours with Premium"**: Darbar, Amrit Vela and Midnight widget designs side by side.
+6. **"Make it yours"**: Darbar, Amrit Vela and Midnight widget designs side by side.

@@ -60,33 +60,35 @@ struct SettingsView: View {
                 Text("Colors, typeface, frame and layout for every Home Screen and Lock Screen widget.")
             }
 
-            Section {
-                if store.isPremium {
-                    Label(premiumStatusTitle, systemImage: "checkmark.seal.fill")
-                        .foregroundStyle(NitVaakTheme.moss)
-                    if store.activePlan?.isSubscription == true || store.hasRedundantSubscription {
-                        Button("Manage Subscription") {
-                            showManageSubscriptions = true
+            if FeatureFlags.purchasesEnabled {
+                Section {
+                    if store.isPremium {
+                        Label(premiumStatusTitle, systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(NitVaakTheme.moss)
+                        if store.activePlan?.isSubscription == true || store.hasRedundantSubscription {
+                            Button("Manage Subscription") {
+                                showManageSubscriptions = true
+                            }
                         }
+                    } else {
+                        Button {
+                            showPremium = true
+                        } label: {
+                            Label("Unlock Premium", systemImage: "sparkles")
+                        }
+                        Button("Restore Purchases") {
+                            Task { await store.restorePurchases() }
+                        }
+                        .disabled(store.isLoading)
                     }
-                } else {
-                    Button {
-                        showPremium = true
-                    } label: {
-                        Label("Unlock Premium", systemImage: "sparkles")
+                } header: {
+                    Text("Premium")
+                } footer: {
+                    if store.hasRedundantSubscription {
+                        Text("You own Lifetime, so your subscription is no longer needed. Cancel it in Manage Subscription to stop future charges.")
+                    } else if let notice = store.purchaseNotice, !store.isPremium {
+                        Text(notice)
                     }
-                    Button("Restore Purchases") {
-                        Task { await store.restorePurchases() }
-                    }
-                    .disabled(store.isLoading)
-                }
-            } header: {
-                Text("Premium")
-            } footer: {
-                if store.hasRedundantSubscription {
-                    Text("You own Lifetime, so your subscription is no longer needed. Cancel it in Manage Subscription to stop future charges.")
-                } else if let notice = store.purchaseNotice, !store.isPremium {
-                    Text(notice)
                 }
             }
 

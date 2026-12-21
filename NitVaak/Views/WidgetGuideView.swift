@@ -95,6 +95,13 @@ struct WidgetGuideView: View {
             )
             Divider().overlay(NitVaakTheme.hairline).padding(.leading, 58)
             catalogRow(
+                icon: "rectangle.compress.vertical",
+                title: "Compact Hukamnama",
+                detail: "The opening lines of the Hukamnama in a smaller widget, with its Ang and date",
+                sizes: "Small · Medium"
+            )
+            Divider().overlay(NitVaakTheme.hairline).padding(.leading, 58)
+            catalogRow(
                 icon: "text.quote",
                 title: "Short Gurbani",
                 detail: "A complete one- or two-line verse with its meaning",
@@ -272,15 +279,17 @@ struct WidgetGuideView: View {
                     "The design didn’t change",
                     answer: "Touch and hold the widget, tap Edit Widget, and check that Design is set to My Studio Design. iOS can take a few seconds to redraw."
                 )
-                Divider().overlay(NitVaakTheme.hairline)
-                question(
-                    "A Premium design shows as Classic",
-                    answer: "Premium designs need an active NitVaak Premium subscription. If you’ve subscribed before, tap Restore Purchases on the Premium screen."
-                )
+                if FeatureFlags.purchasesEnabled {
+                    Divider().overlay(NitVaakTheme.hairline)
+                    question(
+                        "A Premium design shows as Classic",
+                        answer: "Premium designs need an active NitVaak Premium subscription. If you’ve subscribed before, tap Restore Purchases on the Premium screen."
+                    )
+                }
                 Divider().overlay(NitVaakTheme.hairline)
                 question(
                     "Today’s Hukamnama hasn’t appeared",
-                    answer: "The Hukamnama is published around Amrit Vela. Until then the widget shows the most recent verified one."
+                    answer: "The Hukamnama is published around Amrit Vela in Amritsar. Until then the widget shows the most recent verified one. It keeps checking on its own, and opening NitVaak updates it straight away."
                 )
             }
             .padding(.horizontal, 18)
